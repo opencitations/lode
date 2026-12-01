@@ -15,10 +15,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ model.label or model.iri or "LODE 2.0" }}</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
 </head>
-<body>
+<body class="lode-root">
     {{ sidebar(toc) }}
 
     {% if not focus %}
@@ -40,8 +39,8 @@
         </div>
     {% endif %}
 
-    <div class="container-fluid px-3 px-md-4 py-4">
-        {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+    <div class="lode-page">
+        {% if error %}<div class="lode-alert" role="alert">{{ error }}</div>{% endif %}
 
         {% if focus %}
             {% set current = cards[0] if cards else none %}
@@ -50,7 +49,7 @@
                     <div class="resource-frontmatter">
                         <h1 class="resource-title">{{ (current.label or current.iri) if current else focus }}</h1>
                         <div class="resource-meta-line">
-                            <span class="resource-meta-uri font-monospace">{{ focus }}</span>
+                            <span class="resource-meta-uri lode-mono">{{ focus }}</span>
                             <a href="{{ focus }}" target="_blank" class="resource-meta-link" title="Go to Resource">
                                 {{ icon('box-arrow-up-right') }}
                             </a>
@@ -64,14 +63,14 @@
                         </p>
                     </div>
                 </summary>
-                <div class="p-3">{{ metadata_block(model) }}</div>
+                <div class="metadata-accordion-body">{{ metadata_block(model) }}</div>
             </details>
         {% elif model.iri or model.metadata %}
             <div class="resource-frontmatter">
                 <h1 class="resource-title">{{ model.label or model.iri }}</h1>
                 {% if model.iri %}
                 <div class="resource-meta-line">
-                    <span class="resource-meta-uri font-monospace">{{ model.iri }}</span>
+                    <span class="resource-meta-uri lode-mono">{{ model.iri }}</span>
                     <a href="{{ model.iri }}" target="_blank" class="resource-meta-link" title="Go to Resource">
                         {{ icon('box-arrow-up-right') }}
                     </a>
@@ -83,12 +82,12 @@
 
         {% set downloads = model.serializations | selectattr('href') | list %}
         {% if downloads %}
-        <section class="metadata-block export-block">
-            <dl class="mb-0 pb-3">
-                <dt class="fs-7 fw-bold mb-1">Export {% if focus %}entity{% endif %}</dt>
-                <dd class="ms-5">
+        <section class="lode-export">
+            <dl>
+                <dt>Export {% if focus %}entity{% endif %}</dt>
+                <dd>
                     {% for s in downloads %}
-                        <a href="{{ s.href }}" class="btn btn-sm btn-outline-dark me-2">{{ icon('file-code') }} {{ s.label }}</a>
+                        <a href="{{ s.href }}" class="lode-btn">{{ icon('file-code') }} {{ s.label }}</a>
                     {% endfor %}
                 </dd>
             </dl>
@@ -101,35 +100,33 @@
             {{ contents(toc, model.namespaces) }}
 
             {% for section in toc %}
-                <div id="{{ section.id }}" class="anchor-offset mb-5">
-                    <h3 class="section-header d-flex align-items-center justify-content-between mb-4">
+                <div id="{{ section.id }}" class="anchor-offset lode-section">
+                    <h3 class="section-header lode-section-head">
                         {{ section.label }}
-                        <span class="btn btn-outline-secondary badge bg-primary rounded-pill fs-6">{{ section.entries|length }}</span>
+                        <span class="lode-count">{{ section.entries|length }}</span>
                     </h3>
-                    <div class="card bg-light border-0 mb-4 shadow-sm">
-                        <div class="card-body p-3" style="background-color:#F4FFFF">
-                            <p class="text-muted mb-2 text-uppercase fw-bold">Jump to:</p>
-                            <div class="d-flex flex-wrap gap-2">
-                                {% for item in section.entries %}<a href="#{{ item.anchor }}">{{ item.label }}</a>{% endfor %}
-                            </div>
+                    <div class="lode-jump">
+                        <p class="lode-jump-label">Jump to:</p>
+                        <div class="lode-jump-links">
+                            {% for item in section.entries %}<a href="#{{ item.anchor }}">{{ item.label }}</a>{% endfor %}
                         </div>
                     </div>
                 </div>
-                <div class="anchor-offset mb-5">
+                <div class="anchor-offset lode-section">
                     {% for e in cards | selectattr('type', 'equalto', section.type) %}{{ card(e, toc, focus) }}{% endfor %}
                 </div>
             {% endfor %}
 
             {% if model.namespaces %}
-            <div id="namespaces" class="anchor-offset mb-5">
-                <h3 class="section-header d-flex align-items-center justify-content-between mb-4">
+            <div id="namespaces" class="anchor-offset lode-section">
+                <h3 class="section-header lode-section-head">
                     Namespace Declarations
-                    <a href="#toc" class="text-decoration-underline fs-6">back to ToC</a>
+                    <a href="#toc" class="lode-back">back to ToC</a>
                 </h3>
-                <dl class="row mb-0">
+                <dl class="lode-namespaces">
                     {% for ns in model.namespaces %}
-                        <dt class="col-sm-3 font-monospace fw-bold">{{ ns.prefix }}</dt>
-                        <dd class="col-sm-9 font-monospace text-break">{{ ns.uri }}</dd>
+                        <dt class="lode-mono">{{ ns.prefix }}</dt>
+                        <dd class="lode-mono">{{ ns.uri }}</dd>
                     {% endfor %}
                 </dl>
             </div>
@@ -137,7 +134,7 @@
         {% endif %}
 
         {% if focus and model.href %}
-            <div><a href="{{ model.href }}" class="btn btn-outline-secondary">← Back to full documentation</a></div>
+            <div><a href="{{ model.href }}" class="lode-btn">← Back to full documentation</a></div>
         {% endif %}
 
         {% include '_scripts.html' %}

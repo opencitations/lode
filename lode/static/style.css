@@ -60,6 +60,34 @@
 
 
 /* ==========================================================================
+   0b. RESET
+   What the viewer needs from a CSS reset, scoped to .lode-root so that a host
+   page that embeds the viewer keeps its own. `:where` keeps the specificity of
+   the scope at zero: the rules of the sections below always win over these.
+   ========================================================================== */
+
+:where(.lode-root) *,
+:where(.lode-root) *::before,
+:where(.lode-root) *::after { box-sizing: border-box; }
+
+:where(.lode-root) :is(h1, h2, h3, h4, h5, h6) { margin-top: 0; margin-bottom: .5rem; font-weight: 500; }
+:where(.lode-root) :is(p, ol, ul, dl, pre) { margin-top: 0; margin-bottom: 1rem; }
+:where(.lode-root) :is(ol, ul) { padding-left: 2rem; }
+:where(.lode-root) dd { margin-bottom: .5rem; margin-left: 0; }
+:where(.lode-root) a { color: var(--lode-blue); text-decoration: underline; }
+:where(.lode-root) a:hover { color: var(--lode-blue-dark); }
+:where(.lode-root) small { font-size: .875em; }
+:where(.lode-root) sup { position: relative; top: -.5em; font-size: .75em; line-height: 0; vertical-align: baseline; }
+:where(.lode-root) :is(img, svg) { vertical-align: middle; }
+:where(.lode-root) :is(button, input) { margin: 0; font-family: inherit; font-size: inherit; line-height: inherit; }
+:where(.lode-root) button { border-radius: 0; cursor: pointer; }
+:where(.lode-root) summary { cursor: pointer; }
+:where(.lode-root) table { border-collapse: collapse; }
+:where(.lode-root) th { text-align: inherit; }
+:where(.lode-root) pre { overflow: auto; }
+
+
+/* ==========================================================================
    1. BASE TYPOGRAPHY
    ========================================================================== */
 
@@ -292,7 +320,7 @@ dd { margin: 0 0 .5em 2em; }
    5. DEFINITION BLOCKS
    ========================================================================== */
 
-dt, .text-uppercase.fw-bold {
+dt {
     color: var(--lode-text) !important;
     font-weight: bold !important;
     text-transform: none !important;
@@ -913,6 +941,7 @@ body.toc-sidebar-closed { margin-left: 5rem; }
 .prov-tabs {
     display: flex;
     justify-content: flex-end;
+    font-size: .875em;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -933,6 +962,7 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     border-color: var(--lode-border) var(--lode-border) var(--lode-bg);
     color: var(--lode-text);
 }
+.prov-pane pre { margin-bottom: 0; font-size: .875em; }
 .prov-pane { display: none; }
 .prov-pane.active { display: block; }
 
@@ -1260,10 +1290,10 @@ body.toc-sidebar-closed { margin-left: 5rem; }
    ========================================================================== */
 
 /* "anywhere" breaks only when a word would overflow, unlike break-all */
-.container-fluid a,
-.container-fluid code,
-.container-fluid dd,
-.container-fluid .lode-card-body {
+.lode-page a,
+.lode-page code,
+.lode-page dd,
+.lode-page .lode-card-body {
     overflow-wrap: anywhere;
 }
 
@@ -1305,6 +1335,74 @@ body.toc-sidebar-closed { margin-left: 5rem; }
 }
 
 .site-footer a { color: var(--lode-blue); }
+
+
+/* ==========================================================================
+   15b. PAGE LAYOUT
+   The frame of the viewer page: content width, sections, jump lists, namespaces.
+   ========================================================================== */
+
+.lode-page {
+    width: 100%;
+    margin: 0 auto;
+    padding: 1.5rem 1rem;
+}
+@media (min-width: 768px) {
+    .lode-page { padding-left: 1.5rem; padding-right: 1.5rem; }
+}
+
+.lode-alert {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border: 1px solid #f1aeb5;
+    background-color: #f8d7da;
+    color: #58151c;
+}
+
+.lode-mono { font-family: Menlo, Consolas, "DejaVu Sans Mono", Monaco, monospace; }
+
+.metadata-accordion-body { padding: 1rem; }
+
+/* The export buttons under the metadata */
+.lode-export dl { margin: 0; padding-bottom: 1rem; }
+.lode-export dt { margin-bottom: .25rem; }
+.lode-export dd { margin-left: 3rem; }
+
+/* A section of the page: a title with its count, a list of jump links, then the cards */
+.lode-section { margin-bottom: 3rem; }
+.lode-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+.lode-section-head .lode-count { font-size: 1rem; }
+.lode-back { font-size: 1rem; text-decoration: underline; }
+
+.lode-jump {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    border: 1px solid var(--lode-blue-dark);
+    background-color: #F4FFFF;
+}
+.lode-jump-label { margin: 5px 0 .5rem; font-weight: bold; }
+.lode-jump-links { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* Namespace declarations: prefix and URI side by side, stacked on narrow screens */
+.lode-namespaces { display: grid; grid-template-columns: 1fr; margin: 0; }
+.lode-namespaces dt { font-weight: bold; }
+.lode-namespaces dd { margin: 0; overflow-wrap: break-word; }
+@media (min-width: 576px) {
+    .lode-namespaces { grid-template-columns: 25% 1fr; }
+}
+
+/* An image inside rendered markdown (the class is set by the sanitizer hook in _scripts.html) */
+.lode-img {
+    max-width: 100%;
+    height: auto;
+    margin: .5rem 0;
+    border: 1px solid #dee2e6;
+}
 
 
 

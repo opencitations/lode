@@ -54,7 +54,7 @@
                 node.setAttribute('rel', 'noopener noreferrer');
             }
             if (node.tagName === 'IMG') {
-                node.setAttribute('class', 'img-fluid border rounded mt-2 mb-2');
+                node.setAttribute('class', 'lode-img');
             }
         });
 
@@ -116,7 +116,7 @@
         const nextBtn = document.getElementById('toc-float-search-next');
         if (!wrap || !toggle || !input) return;
 
-        const cards = Array.from(document.querySelectorAll('.container-fluid .lode-card[id]'));
+        const cards = Array.from(document.querySelectorAll('.lode-page .lode-card[id]'));
         let matches = [];
         let current = -1;
 

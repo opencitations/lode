@@ -111,7 +111,7 @@
                     <span>RDF provenance</span> {{ icon('code') }}
                 </summary>
                 <div class="prov-body">
-                    <ul class="prov-tabs small" role="tablist">
+                    <ul class="prov-tabs" role="tablist">
                         {% for p in e.provenance %}
                         <li role="presentation">
                             <button class="prov-tab{% if loop.first %} active{% endif %}" type="button" role="tab"
@@ -122,7 +122,7 @@
                     {% for p in e.provenance %}
                     <div class="prov-pane{% if loop.first %} active{% endif %}"
                          id="{{ prov_id }}_{{ loop.index }}" role="tabpanel">
-                        <pre class="mb-0 small"><code>{{ p.code }}</code></pre>
+                        <pre><code>{{ p.code }}</code></pre>
                     </div>
                     {% endfor %}
                 </div>
