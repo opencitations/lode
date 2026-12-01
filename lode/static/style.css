@@ -218,6 +218,19 @@ dd { margin: 0 0 .5em 2em; }
 
 .badge-type { font-size: 0.85em; }
 
+/* Superscript label after a link or a literal: the type abbreviation or the language tag. */
+.lode-badge {
+    position: relative;
+    top: -.5em;
+    display: inline-block;
+    padding: 0;
+    font-size: 0.9em;
+    font-weight: normal;
+    line-height: 1;
+    color: var(--lode-muted);
+    white-space: nowrap;
+}
+
 /* Concept */
 .c,
 .text-info-emphasis { color: var(--lode-type-concept) !important; font-size: 0.8em; }
@@ -274,6 +287,30 @@ code.bg-light {
     border-left: 3px solid var(--lode-blue);
 }
 
+/* Metadata of the artefact: a term, then its values indented under it. */
+.lode-meta {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 300;
+}
+.lode-meta dt { margin-top: 0; text-transform: capitalize; }
+.lode-meta dd { margin: 0 0 0 3rem; }
+.lode-visualise { margin-left: .25rem; }
+
+/* A statement nested in a value: "predicate: value" lines, set apart by a rule on the left. */
+.nested-statement {
+    margin: .25rem 0 .5rem .5rem;
+    padding-left: .5rem;
+    border-left: 2px solid #ddd;
+}
+.nested-statement strong { margin-right: .25rem; }
+
+/* A deprecated entity: struck through and muted. */
+.deprecated {
+    text-decoration: line-through;
+    color: rgba(33, 37, 41, .75) !important;
+}
+
 /* Statement in Manchester-like syntax */
 .statement {
     background-color: var(--lode-bg);
@@ -315,6 +352,28 @@ code.bg-light {
 .text-danger { color: var(--lode-alert); }
 
 .hide { display: none; }
+
+/* A button-like link: Source, WebVOWL, the export formats. */
+.lode-btn {
+    display: inline-block;
+    margin-right: .5rem;
+    padding: 2px 8px;
+    border: 1px solid var(--lode-border);
+    background: var(--lode-surface-alt);
+    color: var(--lode-blue);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    text-align: center;
+    text-decoration: none;
+    vertical-align: middle;
+    cursor: pointer;
+    user-select: none;
+    transition: color .15s ease-in-out, background-color .15s ease-in-out;
+}
+.lode-btn:hover {
+    background: var(--lode-blue);
+    color: var(--lode-bg);
+}
 
 
 /* ==========================================================================

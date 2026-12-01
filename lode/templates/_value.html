@@ -6,9 +6,9 @@
    without stray spaces. #}
 {% macro value(v, depth=0, in_expr=false) %}
     {% if v.nested %}
-        <div class="nested-statement ms-2" style="border-left: 2px solid #ddd; padding-left: 0.5rem; margin-top: 0.25rem; margin-bottom: 0.5rem;">
+        <div class="nested-statement">
             {% for pair in [v.nested.main] + v.nested.siblings %}
-                <div><strong class="me-1">{{ pair.predicate }}:</strong>{{ value(pair.value, depth + 1) }}</div>
+                <div><strong>{{ pair.predicate }}:</strong>{{ value(pair.value, depth + 1) }}</div>
             {% endfor %}
         </div>
     {% elif v.parts %}
@@ -19,7 +19,7 @@
     {% else %}
         {% set kind = v.type.lower() if v.type else '' %}
         {% set is_md = ('str' in kind) or ('literal' in kind) %}
-        {% set dep_class = 'text-decoration-line-through text-muted' if v.deprecated else '' %}
+        {% set dep_class = 'deprecated' if v.deprecated else '' %}
         {% set dep_title = ' -- Deprecated ' if v.deprecated else '' %}
 
         {% if v.href %}
@@ -28,12 +28,12 @@
                {% else %}class="{{ dep_class }}"{% endif %}
                title="{{ v.iri }}{{ dep_title }}">{{ v.text or v.iri }}</a>
             {%- if v.type in types -%}
-                <sup class="badge text-secondary {{ types[v.type].abbreviation }}" title="{{ types[v.type].singular }}">{{ types[v.type].abbreviation }}</sup>
+                <sup class="lode-badge {{ types[v.type].abbreviation }}" title="{{ types[v.type].singular }}">{{ types[v.type].abbreviation }}</sup>
             {%- endif -%}
         {% else %}
             {# inline inside a nested statement so "name: value" stays on one line #}
             {% set tag = 'span' if depth else 'div' %}
-            <{{ tag }}><{{ tag }} class="markdown-with-badge{{ ' logic' if in_expr }} {{ dep_class }} {% if is_md %}render-markdown inline-markdown{% endif %}" {% if is_md %}data-md="{{ v.text | e }}"{% endif %}>{{ v.text }}</{{ tag }}>{% if is_md and v.language %}<sup class="badge text-secondary lan">{{ v.language }}</sup>{% endif %}</{{ tag }}>
+            <{{ tag }}><{{ tag }} class="markdown-with-badge{{ ' logic' if in_expr }} {{ dep_class }} {% if is_md %}render-markdown inline-markdown{% endif %}" {% if is_md %}data-md="{{ v.text | e }}"{% endif %}>{{ v.text }}</{{ tag }}>{% if is_md and v.language %}<sup class="lode-badge lan">{{ v.language }}</sup>{% endif %}</{{ tag }}>
         {% endif %}
     {% endif %}
 {% endmacro %}

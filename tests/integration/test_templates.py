@@ -43,7 +43,8 @@ def test_an_external_link_opens_elsewhere():
 
 def test_a_deprecated_value_is_struck_through():
     """The deprecated flag reaches the markup."""
-    assert "text-decoration-line-through" in _render(_value(text="old", deprecated=True))
+    assert "deprecated" in _render(_value(text="old", deprecated=True))
+    assert "deprecated" not in _render(_value(text="new"))
 
 
 def test_a_literal_shows_its_language():
