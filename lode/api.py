@@ -114,42 +114,72 @@ def _templates_for(template_dirs) -> Jinja2Templates:
 class _WebLinks(Links):
     """The addresses of the web service: every page is a request to /extract that keeps the view parameters."""
 
-    def __init__(self, nav_qs: str, read_as: Optional[str] = None, lang: Optional[str] = None):
-        """`nav_qs` is the query string of the current view (see _nav_qs); `read_as` and `lang` its format and language."""
+    def __init__(self, nav_qs: str, read_as: Optional[str] = None, lang: Optional[str] = None,
+                 links_base: Optional[str] = None):
+        """`nav_qs` is the query string of the current view (see _nav_qs); `read_as` and `lang` its format and language.
+
+        `links_base` replaces "/extract" as the address every link points to. A host that embeds
+        the page and proxies it to this service (Lumis) sets it to its own route: the user's
+        browser never talks to LODE directly, so links must lead back to the host.
+        """
         self._qs = nav_qs
         self._read_as = read_as
         self._lang = lang
+        self._links_base = links_base
+        self._base = links_base or "/extract"
 
     def visualize(self, iri: str) -> Optional[str]:
         """Return the request that documents another ontology, read as the same format."""
         if not self._read_as:
             return None
-        return "/extract?" + urlencode({"read_as": self._read_as, "url": iri, "lang": self._lang or "en"})
+        params = {"read_as": self._read_as, "url": iri, "lang": self._lang or "en"}
+        if self._links_base:
+            # the other ontology must stay behind the same host route
+            params["links_base"] = self._links_base
+        return f"{self._base}?" + urlencode(params)
 
 
     def resource(self, iri: str) -> str:
         """Return the request for the page of a resource."""
-        return f"/extract?{self._qs}&resource={quote(iri, safe='/')}"
+        return f"{self._base}?{self._qs}&resource={quote(iri, safe='/')}"
 
     def export(self, ext: str, iri: Optional[str] = None) -> str:
         """Return the request that serializes the artefact, or a resource, in the format with extension `ext`."""
         resource = f"&resource={quote(iri, safe='/')}" if iri else ""
-        return f"/extract?{self._qs}{resource}&format={ext}"
+        return f"{self._base}?{self._qs}{resource}&format={ext}"
 
     def home(self) -> str:
         """Return the request for the page of the whole artefact."""
-        return f"/extract?{self._qs}"
+        return f"{self._base}?{self._qs}"
 
 
 # ==========================================================================
 # 6. HTML HELPERS
 # ==========================================================================
 
-def _nav_qs(read_as: str, url, upload_id, lang, imported, closure, partial_import) -> str:
+def _check_links_base(links_base: Optional[str]) -> None:
+    """Reject a links_base that could turn the page's links into script or open redirects.
+
+    The value is written into every href of the page, so only a site-relative path
+    ("/lode/preview") is accepted. Absolute URLs are refused on purpose: anyone could craft
+    a link to this service whose page sends the reader to another site (phishing under a
+    trusted domain). "javascript:", protocol-relative ("//host") and backslash forms
+    ("/\\host", read by browsers as "//host") are refused too.
+    """
+    if not links_base:
+        return
+    if (not links_base.startswith("/") or links_base.startswith("//")
+            or any(c.isspace() or c in "?#\\" for c in links_base)):
+        raise ArtefactValidationError("Invalid links_base", context={"links_base": links_base})
+
+
+def _nav_qs(read_as: str, url, upload_id, lang, imported, closure, partial_import,
+            links_base=None) -> str:
     """Build the query string that keeps the current view parameters in navigation links.
 
     Exactly one of `upload_id` and `url` is emitted, so a link never mixes the two
-    sources. Boolean options are included only when enabled.
+    sources. Boolean options are included only when enabled. `links_base` is carried
+    along so that every page reached through a link keeps pointing to the same host route.
     """
     p = {"read_as": read_as, "lang": lang or ""}
     p["upload_id" if upload_id else "url"] = upload_id or (url or "")
@@ -159,20 +189,25 @@ def _nav_qs(read_as: str, url, upload_id, lang, imported, closure, partial_impor
         p["closure"] = "true"
     if partial_import:
         p["partial_import"] = "true"
-        
+    if links_base:
+        p["links_base"] = links_base
+
     return urlencode(p)
 
 def _render_view(request, artefact, *, resource, lang, source_url, upload_id, read_as,
-                 imported=None, closure=None, partial_import=None):
+                 imported=None, closure=None, partial_import=None, links_base=None):
     """Render one resource (or the whole artefact) as the minified viewer page.
 
     The page is rendered from the viewer contract alone: every address in it comes from
     _WebLinks, which keeps the current source and options in the query string.
+    `links_base` is validated here, the one place both /extract routes go through.
     The body is minified after rendering, so Content-Length is recomputed:
     keeping the old value would truncate the response.
     """
-    links = _WebLinks(_nav_qs(read_as, source_url, upload_id, lang, imported, closure, partial_import),
-                      read_as, lang)
+    _check_links_base(links_base)
+    links = _WebLinks(_nav_qs(read_as, source_url, upload_id, lang, imported, closure, partial_import,
+                              links_base),
+                      read_as, lang, links_base)
     data = artefact.viewer.view(resource_uri=resource, language=lang, links=links)
     resp = _templates_for(artefact.viewer.template_dirs()).TemplateResponse(request, "page.html", dict(data))
     resp.body = _minify(resp.body.decode("utf-8")).encode("utf-8")
@@ -378,6 +413,7 @@ def extract_get(
     format: Optional[str] = Query(None, description="Force a serialization (ttl, rdf, jsonld…) instead of HTML"),
     warnings: bool = Query(False, description="Collect and show reader warnings"),
     cache: bool = Query(True, description="Use the disk cache for fetched URLs"),
+    links_base: Optional[str] = Query(None, description="Site-relative path (e.g. /lode/preview) the page's links point to instead of /extract, for a host that embeds the page and proxies it to this service"),
 ):
     """Render an artefact. Returns HTML by default, or RDF when a serialization
     is requested via the `format` query or the `Accept` header."""
@@ -414,7 +450,8 @@ def extract_get(
     logger.info("=== REQUEST SUCCESS ===")
     return _render_view(request, artefact, resource=resource, lang=lang,
                         source_url=url, upload_id=upload_id, read_as=read_as,
-                        imported=imported, closure=closure, partial_import=partial_import)
+                        imported=imported, closure=closure, partial_import=partial_import,
+                        links_base=links_base)
 
 
 @app.post("/extract", response_class=HTMLResponse, tags=["extract"],
@@ -429,8 +466,13 @@ async def extract_post(
     partial_import: Optional[bool] =  Form(None, description="Additionally load only explicitly mentioned entities from other ontologies"),
     closure: Optional[bool] = Form(None, description="Load the full owl:imports closure"),
     warnings: bool = Form(False, description="Collect and show reader warnings"),
+    links_base: Optional[str] = Form(None, description="Site-relative path (e.g. /lode/preview) the page's links point to instead of /extract, for a host that embeds the page and proxies it to this service"),
 ):
-    """Render an artefact from an uploaded file instead of a URL."""
+    """Render an artefact from an uploaded file instead of a URL.
+
+    The response carries the spool token in the X-LODE-Upload-Id header, so a calling
+    service can reuse the upload (GET /extract, GET /build) without parsing the HTML.
+    """
     logger.info("=== FILE UPLOAD START ===")
     logger.info(f"Filename: {file.filename}")
     logger.info(f"Format: {read_as}")
@@ -442,9 +484,12 @@ async def extract_post(
         core.read, spool.get_path(token), read_as,
         imported=imported, closure=closure, partial_import=partial_import, warnings=warnings,
     )
-    return _render_view(request, artefact, resource=resource, lang=lang,
+    resp = _render_view(request, artefact, resource=resource, lang=lang,
                         source_url=None, upload_id=token, read_as=read_as,
-                        imported=imported, closure=closure, partial_import=partial_import)
+                        imported=imported, closure=closure, partial_import=partial_import,
+                        links_base=links_base)
+    resp.headers["X-LODE-Upload-Id"] = token
+    return resp
 
 
 # ==========================================================================

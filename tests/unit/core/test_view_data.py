@@ -344,7 +344,10 @@ def test_a_resource_without_a_page_is_a_link_to_the_outside(viewer_and_iri):
 """The addresses the web service and the static site give to the viewer."""
 from rdflib import Graph
 
-from lode.api import _WebLinks
+import pytest
+
+from lode.api import _WebLinks, _check_links_base
+from lode.exceptions import ArtefactValidationError
 from lode.builder import _StaticLinks
 
 _CAT = "http://example.org/o#Cat"
@@ -384,6 +387,31 @@ def test_web_links_open_another_ontology():
     links = _WebLinks(_QS, read_as="owl", lang="it")
     assert links.visualize("http://x.org/onto") == "/extract?read_as=owl&url=http%3A%2F%2Fx.org%2Fonto&lang=it"
     assert _WebLinks(_QS).visualize("http://x.org/onto") is None
+
+
+def test_web_links_on_a_host_route():
+    """links_base replaces /extract everywhere, and travels with `visualize`."""
+    links = _WebLinks(_QS, read_as="owl", lang="it", links_base="/lode/preview")
+    assert links.home() == f"/lode/preview?{_QS}"
+    assert links.resource(_CAT) == f"/lode/preview?{_QS}&resource=http%3A//example.org/o%23Cat"
+    assert links.export("ttl") == f"/lode/preview?{_QS}&format=ttl"
+    assert links.visualize("http://x.org/onto").startswith("/lode/preview?read_as=owl&")
+    assert "links_base=%2Flode%2Fpreview" in links.visualize("http://x.org/onto")
+
+
+@pytest.mark.parametrize("bad", ["javascript:alert(1)", "//evil.org", "/\\evil.org",
+                                 "/a b", "/a?x=1", "/a#f", "evil.org/x",
+                                 "https://lumis.example/lode"])
+def test_links_base_rejects_unsafe_values(bad):
+    """The value lands in every href: only a site-relative path passes, never a URL."""
+    with pytest.raises(ArtefactValidationError):
+        _check_links_base(bad)
+
+
+@pytest.mark.parametrize("good", [None, "", "/lode/preview"])
+def test_links_base_accepts_safe_values(good):
+    """A site-relative path, or nothing at all, is accepted."""
+    _check_links_base(good)
 
 
 def test_a_static_site_cannot_open_another_ontology():

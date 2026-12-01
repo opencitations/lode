@@ -33,12 +33,23 @@ Render an artefact as HTML or RDF.
 | `format` | string | no | Force serialization: `ttl`, `rdf`, `jsonld`, `nt` |
 | `warnings` | bool | no | Include reader warnings |
 | `cache` | bool | no | Use URL cache (default `true`) |
+| `links_base` | string | no | Site-relative path (e.g. `/lode/preview`) that every link of the page points to, instead of `/extract`. See [Embedding the page](#embedding-the-page) |
 
 Returns HTML by default. Returns RDF when `format` is set or the `Accept` header requests a serialization MIME type.
 
 ## POST /extract
 
 Same as `GET /extract` but accepts a file upload (`multipart/form-data`).
+
+The response carries the token of the stored upload in the `X-LODE-Upload-Id` header. Pass it as `upload_id` to `GET /extract` and `GET /build` to reuse the upload without sending the file again. Uploads are kept on disk for `LODE_SPOOL_TTL` seconds (default 4 hours).
+
+## Embedding the page
+
+A service that shows the page inside its own pages, and forwards the browser's requests to LODE (a proxy), sets `links_base` to the route it forwards from. Every link of the page (resources, exports, other ontologies) then points to that route, and `links_base` is repeated in each link, so the next page keeps it.
+
+For security, `links_base` must be a site-relative path: it starts with `/`, and it has no spaces, `?`, `#` or backslashes. Absolute URLs (`https://…`), `javascript:` and protocol-relative values (`//host`) are refused with an error page (HTTP 400). The value is written into every link of the page: accepting a URL would let anyone craft a LODE link whose page sends readers to another site.
+
+Left empty, as in the web form, the links point to `/extract` and nothing changes.
 
 ## GET /build
 

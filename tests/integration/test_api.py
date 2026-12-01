@@ -58,6 +58,34 @@ def test_post_file_html(fabio_ttl):
     assert "upload_id" in resp.text
 
 
+def test_post_file_exposes_token_and_links_base(fabio_ttl):
+    """The upload token is in a header, and links_base reroutes every link."""
+    with open(fabio_ttl, "rb") as f:
+        resp = client.post(
+            "/extract",
+            data={"read_as": "owl", "links_base": "/lode/preview"},
+            files={"file": ("fabio.ttl", f, "text/turtle")},
+        )
+    assert resp.status_code == 200
+    token = resp.headers["X-LODE-Upload-Id"]
+    assert re.fullmatch(r"[0-9a-f]{32}", token)
+    # loose on quoting/escaping: the page is minified, so attribute quotes may be gone
+    assert "/lode/preview?read_as=owl" in resp.text
+    assert token in resp.text
+    assert "/extract?" not in resp.text
+
+
+def test_links_base_rejects_script_urls(fabio_ttl):
+    """A javascript: links_base is a domain error (HTTP 400), never rendered."""
+    with open(fabio_ttl, "rb") as f:
+        resp = client.post(
+            "/extract",
+            data={"read_as": "owl", "links_base": "javascript:alert(1)"},
+            files={"file": ("fabio.ttl", f, "text/turtle")},
+        )
+    assert resp.status_code == 400
+
+
 def test_upload_then_navigate(fabio_ttl):
     """End-to-end: upload caches the Reader, navigation via token works
     without the original file (and without network)."""
