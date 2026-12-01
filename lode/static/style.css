@@ -8,7 +8,7 @@
    Colors definition.
    ========================================================================== */
 
-:root {
+.lode-root {
     /* --- Primary Blue --- */
     --lode-blue:            #034575;   
     --lode-blue-dark:       #023154;   
@@ -91,7 +91,7 @@
    1. BASE TYPOGRAPHY
    ========================================================================== */
 
-body {
+.lode-root {
     font-optical-sizing: auto;
     font-weight: 400;              
     font-style: normal;
@@ -103,27 +103,27 @@ body {
 }
 
 /* --- Headings --- */
-h1, h2, h3, h4, h5, h6 {
+.lode-root h1, .lode-root h2, .lode-root h3, .lode-root h4, .lode-root h5, .lode-root h6 {
     text-align: left;
     line-height: 1.2;
 }
 
-h1, h2, h3 { color: var(--lode-heading); }
+.lode-root h1, .lode-root h2, .lode-root h3 { color: var(--lode-heading); }
 
-h1 { font-size: 170%; }
-h2 { font-size: 140%; }
-h3 { font-size: 120%; }
-h4 { font-weight: bold; }
-h5 { font-style: italic; }
+.lode-root h1 { font-size: 170%; }
+.lode-root h2 { font-size: 140%; }
+.lode-root h3 { font-size: 120%; }
+.lode-root h4 { font-weight: bold; }
+.lode-root h5 { font-style: italic; }
 
-h1.display-5 {
+.lode-root h1.display-5 {
     font-size: 170%;
     border-bottom: 2px solid var(--lode-heading);
     padding-bottom: 10px;
 }
 
 /* --- Code: stack monospace --- */
-pre {
+.lode-root pre {
     background-color: var(--lode-surface);
     border: 1px dashed var(--lode-border-dashed);
     padding: 0.75rem 1rem;
@@ -133,29 +133,29 @@ pre {
     font-size: .9em;
 }
 
-code, samp {
+.lode-root code, .lode-root samp {
     font-family: Menlo, Consolas, "DejaVu Sans Mono", Monaco, monospace;
     font-size: .9em;
     color: var(--lode-text);
 }
 
-pre code {
+.lode-root pre code {
     background: none;
     border: none;
     padding: 0;
     font-size: 100%;
 }
 
-p { padding-bottom: 0.5rem; }
+.lode-root p { padding-bottom: 0.5rem; }
 
 /* --- Definition lists --- */
-dt { font-weight: bold; }
-dd { margin: 0 0 .5em 2em; }
+.lode-root dt { font-weight: bold; }
+.lode-root dd { margin: 0 0 .5em 2em; }
 
 /* --- Anchor offset per il salto ai frammenti --- */
-.anchor-offset { scroll-margin-top: 60px; }
+.lode-root .anchor-offset { scroll-margin-top: 60px; }
 
-.section-header {
+.lode-root .section-header {
     margin-top: 3rem;
     margin-bottom: 1rem;
     padding-bottom: 0.5rem;
@@ -167,7 +167,7 @@ dd { margin: 0 0 .5em 2em; }
    as W3C TR does not include border radius nor shadows  
    ========================================================================== */
 
-.card, .btn, .alert, .form-control, .badge, .rounded, .rounded-pill {
+.lode-root .card, .lode-root .btn, .lode-root .alert, .lode-root .form-control, .lode-root .badge, .lode-root .rounded, .lode-root .rounded-pill {
     border-radius: 0 !important;
     box-shadow: none !important;
 }
@@ -177,7 +177,7 @@ dd { margin: 0 0 .5em 2em; }
    3. ENTITY CARDS
    ========================================================================== */
 
-.lode-card {
+.lode-root .lode-card {
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -187,7 +187,7 @@ dd { margin: 0 0 .5em 2em; }
     word-wrap: break-word;
 }
 
-.lode-card-header {
+.lode-root .lode-card-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -196,53 +196,53 @@ dd { margin: 0 0 .5em 2em; }
     border-bottom: 1px solid var(--lode-blue-dark);
 }
 
-.lode-card-header h4 {
+.lode-root .lode-card-header h4 {
     margin: 0 10px 0 0;
     font-size: 1.2rem;
     display: inline-block;
 }
 
-.lode-card-label { display: inline-block; }
+.lode-root .lode-card-label { display: inline-block; }
 
 /* DEPRECATED, next to the title of a deprecated entity */
-.lode-flag {
+.lode-root .lode-flag {
     margin-left: .5rem;
     font-size: 0.7em;
     letter-spacing: 1.5px;
     color: darkred;
 }
 
-.lode-card-body { flex: 1 1 auto; }
+.lode-root .lode-card-body { flex: 1 1 auto; }
 
-.lode-card-footer {
+.lode-root .lode-card-footer {
     padding: 0 1rem;
     border-top: 1px solid rgba(0, 0, 0, .175);
     background-color: #fff;
 }
 
 /* Inside a card: the IRI and the main description */
-.lode-description { padding: 1rem; }
-.lode-description p { margin-bottom: .25rem; }
-.lode-goto { margin-left: .5rem; }
+.lode-root .lode-description { padding: 1rem; }
+.lode-root .lode-description p { margin-bottom: .25rem; }
+.lode-root .lode-goto { margin-left: .5rem; }
 
 /* A field name ("Comment", "IRI:", "has Characteristics") and its values under it */
-.lode-field {
+.lode-root .lode-field {
     margin: 0;
     padding-bottom: 0;
     font-size: 1rem;
     font-weight: 700;
     color: #212529;
 }
-.lode-values { margin-left: .5rem; }
+.lode-root .lode-values { margin-left: .5rem; }
 
-.lode-card a:hover,
-.lode-card a:focus-visible {
+.lode-root .lode-card a:hover,
+.lode-root .lode-card a:focus-visible {
     text-decoration-thickness: 3px;
     color: var(--lode-blue);
 }
 
 /* Risorse non ulteriormente classificate */
-.external-ref {
+.lode-root .external-ref {
     text-decoration: underline dotted;
     text-decoration-thickness: 2px;
     text-underline-offset: 2px;
@@ -251,13 +251,13 @@ dd { margin: 0 0 .5em 2em; }
     opacity: 0.8;
 }
 
-.lode-card a.external-ref:hover,
-.lode-card a.external-ref:focus-visible {
+.lode-root .lode-card a.external-ref:hover,
+.lode-root .lode-card a.external-ref:focus-visible {
     background-size: 6px 2px;          /* hover: stesso passo, più spesso */
 }
 
 /* Header of the artefact: its links are plain links, like the ones of a markdown text */
-.metadata-block a.external-ref {
+.lode-root .metadata-block a.external-ref {
     text-decoration: underline;
     text-decoration-thickness: auto;
     text-underline-offset: auto;
@@ -266,14 +266,14 @@ dd { margin: 0 0 .5em 2em; }
 }
 
 /* Entita definite nell'ontologia vs importate da vocabolari esterni */
-.entity-internal { color: var(--lode-blue); }
+.lode-root .entity-internal { color: var(--lode-blue); }
 
 
 /* ==========================================================================
    4. ENTITY TYPE COLOR CODING
    ========================================================================== */
 
-.badge {
+.lode-root .badge {
     background-color: transparent !important;
     font-weight: normal;
     font-size: 0.9em;
@@ -281,10 +281,10 @@ dd { margin: 0 0 .5em 2em; }
     padding: 0;
 }
 
-.badge-type { font-size: 0.85em; }
+.lode-root .badge-type { font-size: 0.85em; }
 
 /* Superscript label after a link or a literal: the type abbreviation or the language tag. */
-.lode-badge {
+.lode-root .lode-badge {
     position: relative;
     top: -.5em;
     display: inline-block;
@@ -297,30 +297,30 @@ dd { margin: 0 0 .5em 2em; }
 }
 
 /* Concept */
-.c,
-.text-info-emphasis { color: var(--lode-type-concept) !important; font-size: 0.8em; }
+.lode-root .c,
+.lode-root .text-info-emphasis { color: var(--lode-type-concept) !important; font-size: 0.8em; }
 
 /* Relation */
-.op  { color: var(--lode-type-relation) !important;   font-size: 0.8em !important; }
+.lode-root .op  { color: var(--lode-type-relation) !important;   font-size: 0.8em !important; }
 
 /* Annotation */
-.an  { color: var(--lode-type-annotation) !important; font-size: 0.8em !important; }
+.lode-root .an  { color: var(--lode-type-annotation) !important; font-size: 0.8em !important; }
 
 /* Individual */
-.ni  { color: var(--lode-type-individual) !important; font-size: 0.8em !important; }
+.lode-root .ni  { color: var(--lode-type-individual) !important; font-size: 0.8em !important; }
 
 /* Attribute */
-.dp  { color: var(--lode-type-attribute) !important;  font-size: 0.8em !important; }
+.lode-root .dp  { color: var(--lode-type-attribute) !important;  font-size: 0.8em !important; }
 
 /* Language tag */
-.lan { color: var(--lode-type-language) !important;   font-size: 0.8em !important; }
+.lode-root .lan { color: var(--lode-type-language) !important;   font-size: 0.8em !important; }
 
 
 /* ==========================================================================
    5. DEFINITION BLOCKS
    ========================================================================== */
 
-dt {
+.lode-root dt {
     color: var(--lode-text) !important;
     font-weight: bold !important;
     text-transform: none !important;
@@ -328,7 +328,7 @@ dt {
 }
 
 /* IRI inline */
-code.bg-light {
+.lode-root code.bg-light {
     background-color: transparent !important;
     color: var(--lode-text);
     font-family: Menlo, Consolas, "DejaVu Sans Mono", Monaco, monospace;
@@ -337,69 +337,69 @@ code.bg-light {
     font-weight: normal !important;
 }
 
-.list-unstyled li { margin-bottom: 4px; }
+.lode-root .list-unstyled li { margin-bottom: 4px; }
 
 /* Attributes section: the relations of a card, with the LODE dashed rules */
-.lode-attributes {
+.lode-root .lode-attributes {
     padding: 1rem;
     background-color: var(--lode-surface-block);
     border-top: 1px dashed var(--lode-hairline);
     border-bottom: 1px dashed var(--lode-hairline);
     border-left: 3px solid var(--lode-blue);
 }
-.lode-attribute { margin-bottom: .25rem; }
-.lode-inline { display: inline-block; }
-.lode-comma { margin-right: .25rem; color: #212529; }
+.lode-root .lode-attribute { margin-bottom: .25rem; }
+.lode-root .lode-inline { display: inline-block; }
+.lode-root .lode-comma { margin-right: .25rem; color: #212529; }
 
 /* The characteristics of a property, each with a ticked box */
-.lode-characteristics { margin-bottom: 1rem; }
-.lode-checks {
+.lode-root .lode-characteristics { margin-bottom: 1rem; }
+.lode-root .lode-checks {
     display: flex;
     flex-wrap: wrap;
     gap: 1.5rem;
     font-size: .875em;
     color: #6c757d;
 }
-.lode-check { text-transform: capitalize; color: #212529; }
+.lode-root .lode-check { text-transform: capitalize; color: #212529; }
 
 /* Metadata of the artefact: a term, then its values indented under it. */
-.lode-meta {
+.lode-root .lode-meta {
     margin: 0;
     font-size: 1rem;
     font-weight: 300;
 }
-.lode-meta dt { margin-top: 0; text-transform: capitalize; }
-.lode-meta dd { margin: 0 0 0 3rem; }
-.lode-visualise { margin-left: .25rem; }
+.lode-root .lode-meta dt { margin-top: 0; text-transform: capitalize; }
+.lode-root .lode-meta dd { margin: 0 0 0 3rem; }
+.lode-root .lode-visualise { margin-left: .25rem; }
 
 /* A statement nested in a value: "predicate: value" lines, set apart by a rule on the left. */
-.nested-statement {
+.lode-root .nested-statement {
     margin: .25rem 0 .5rem .5rem;
     padding-left: .5rem;
     border-left: 2px solid #ddd;
 }
-.nested-statement strong { margin-right: .25rem; }
+.lode-root .nested-statement strong { margin-right: .25rem; }
 
 /* A deprecated entity: struck through and muted. */
-.deprecated {
+.lode-root .deprecated {
     text-decoration: line-through;
     color: rgba(33, 37, 41, .75) !important;
 }
 
 /* Statement in Manchester-like syntax */
-.lode-statement {
+.lode-root .lode-statement {
     padding: 1rem;
     background-color: var(--lode-bg);
     font-size: 0.92em;
 }
-.lode-stack {
+.lode-root .lode-stack {
     display: flex;
     flex-direction: column;
     gap: .25rem;
 }
 
-.logic,
-.lode-statement .logic {
+.lode-root .logic,
+.lode-root .lode-statement .logic {
     color: var(--lode-type-logic);
     font-weight: bold;
 }
@@ -409,9 +409,9 @@ code.bg-light {
    6. BUTTONS
    ========================================================================== */
 
-.btn-outline-secondary,
-.btn-outline-dark,
-.btn-outline-primary {
+.lode-root .btn-outline-secondary,
+.lode-root .btn-outline-dark,
+.lode-root .btn-outline-primary {
     border: 1px solid var(--lode-border) !important;
     color: var(--lode-blue) !important;
     background: var(--lode-surface-alt);
@@ -420,22 +420,22 @@ code.bg-light {
     margin-left: 5px;
 }
 
-.btn:hover {
+.lode-root .btn:hover {
     background: var(--lode-blue) !important;
     color: var(--lode-bg) !important;
 }
 
-.mt-3 a.btn {
+.lode-root .mt-3 a.btn {
     border: none !important;
     text-decoration: underline;
 }
 
-.text-danger { color: var(--lode-alert); }
+.lode-root .text-danger { color: var(--lode-alert); }
 
-.hide { display: none; }
+.lode-root .hide { display: none; }
 
 /* A button-like link: Source, WebVOWL, the export formats. */
-.lode-btn {
+.lode-root .lode-btn {
     display: inline-block;
     margin-right: .5rem;
     padding: 2px 8px;
@@ -451,7 +451,7 @@ code.bg-light {
     user-select: none;
     transition: color .15s ease-in-out, background-color .15s ease-in-out;
 }
-.lode-btn:hover {
+.lode-root .lode-btn:hover {
     background: var(--lode-blue);
     color: var(--lode-bg);
 }
@@ -461,13 +461,13 @@ code.bg-light {
    7. TOC INLINE
    ========================================================================== */
 
-.toc-card {
+.lode-root .toc-card {
     border: 1px solid var(--lode-blue-dark) !important;
     border-left: 5px solid var(--lode-blue) !important;
     background-color: var(--lode-blue-pale) !important;
 }
 
-.toc-card .btn-outline-primary {
+.lode-root .toc-card .btn-outline-primary {
     border: none !important;
     background: transparent !important;
     color: var(--lode-link) !important;
@@ -477,13 +477,13 @@ code.bg-light {
 }
 
 /* The table of contents at the top of the page: a numbered list of sections, each with its count. */
-.lode-toc-contents { margin-bottom: 3rem; }
-.lode-toc-title { margin: 0 0 1rem; font-weight: 700; }
-.lode-toc-list { margin: 0 0 1rem; padding-left: 2rem; }
-.lode-toc-link { padding: 0 1rem; text-decoration: underline; }
+.lode-root .lode-toc-contents { margin-bottom: 3rem; }
+.lode-root .lode-toc-title { margin: 0 0 1rem; font-weight: 700; }
+.lode-root .lode-toc-list { margin: 0 0 1rem; padding-left: 2rem; }
+.lode-root .lode-toc-link { padding: 0 1rem; text-decoration: underline; }
 
 /* The number of entries of a section, next to its name. */
-.lode-count {
+.lode-root .lode-count {
     display: inline-block;
     margin-left: .25rem;
     padding: 2px 8px;
@@ -495,13 +495,13 @@ code.bg-light {
     white-space: nowrap;
     vertical-align: middle;
 }
-.lode-count:hover {
+.lode-root .lode-count:hover {
     background: var(--lode-blue);
     color: var(--lode-bg);
 }
 
 /* Ritorno all'indice */
-.backlink {
+.lode-root .backlink {
     font-size: 10pt !important;
     text-align: right !important;
     float: right !important;
@@ -511,17 +511,17 @@ code.bg-light {
     background-color: var(--lode-blue-pale) !important;
 }
 
-.border-primary.border-top-4 { border-top: none !important; }
+.lode-root .border-primary.border-top-4 { border-top: none !important; }
 
 
 /* ==========================================================================
    8. TOC SIDEBAR
    ========================================================================== */
 
-body.toc-sidebar-open   { margin-left: calc(var(--toc-sidebar-w) + 1rem); }
-body.toc-sidebar-closed { margin-left: 5rem; }
+.lode-root.toc-sidebar-open   { margin-left: calc(var(--toc-sidebar-w) + 1rem); }
+.lode-root.toc-sidebar-closed { margin-left: 5rem; }
 
-.toc-sidebar {
+.lode-root .toc-sidebar {
     position: fixed;
     top: 0; left: 0; bottom: 0;
     width: var(--toc-sidebar-w);
@@ -532,11 +532,11 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     transition: transform .2s ease, width .2s ease;
 }
 
-.toc-sidebar.closed { width: var(--toc-sidebar-collapsed-w); }
-.toc-sidebar.closed .toc-sidebar-inner { display: none; }
+.lode-root .toc-sidebar.closed { width: var(--toc-sidebar-collapsed-w); }
+.lode-root .toc-sidebar.closed .toc-sidebar-inner { display: none; }
 
 /* Logo nella sidebar chiusa */
-.toc-sidebar.closed::before {
+.lode-root .toc-sidebar.closed::before {
     content: "";
     position: absolute;
     bottom: 1rem;
@@ -549,19 +549,19 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     pointer-events: none;
 }
 
-.toc-sidebar-inner {
+.lode-root .toc-sidebar-inner {
     flex: 1 1 auto;
     overflow-y: auto;
     padding: 1rem .75rem 2rem .75rem;
 }
 
-.toc-sidebar-header {
+.lode-root .toc-sidebar-header {
     padding: .25rem .25rem .75rem .25rem;
     border-bottom: 1px solid var(--lode-blue-hairline);
     margin-bottom: .5rem;
 }
 
-.toc-sidebar-title {
+.lode-root .toc-sidebar-title {
     margin: 0;
     color: var(--lode-blue) !important;
     font-size: .85rem;
@@ -570,7 +570,7 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     letter-spacing: .04em;
 }
 
-.toc-sidebar-toggle {
+.lode-root .toc-sidebar-toggle {
     position: absolute;
     top: .5rem;
     right: -1.6rem;
@@ -587,15 +587,15 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     align-items: center;
     justify-content: center;
 }
-.toc-sidebar-toggle:hover { background: var(--lode-blue); color: var(--lode-bg); }
+.lode-root .toc-sidebar-toggle:hover { background: var(--lode-blue); color: var(--lode-bg); }
 
-.toc-sidebar-nav { font-size: .9rem; }
+.lode-root .toc-sidebar-nav { font-size: .9rem; }
 
 /* --- Collapse sections --- */
-.toc-sidebar-section { margin-bottom: .25rem; }
-.toc-sidebar-section[open] > .toc-sidebar-section-head { color: var(--lode-blue); }
+.lode-root .toc-sidebar-section { margin-bottom: .25rem; }
+.lode-root .toc-sidebar-section[open] > .toc-sidebar-section-head { color: var(--lode-blue); }
 
-.toc-sidebar-section-head {
+.lode-root .toc-sidebar-section-head {
     list-style: none;
     cursor: pointer;
     padding: .3rem .25rem;
@@ -606,8 +606,8 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     font-weight: 600;
     color: var(--lode-text);
 }
-.toc-sidebar-section-head::-webkit-details-marker { display: none; }
-.toc-sidebar-section-head::before {
+.lode-root .toc-sidebar-section-head::-webkit-details-marker { display: none; }
+.lode-root .toc-sidebar-section-head::before {
     content: "\25B8";
     color: var(--lode-muted);
     font-size: .7rem;
@@ -615,13 +615,13 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     transition: transform .15s ease;
     display: inline-block;
 }
-.toc-sidebar-section[open] > .toc-sidebar-section-head::before { transform: rotate(90deg); }
+.lode-root .toc-sidebar-section[open] > .toc-sidebar-section-head::before { transform: rotate(90deg); }
 
-.toc-sidebar-section-title { flex: 1 1 auto; min-width: 0; }
-.toc-sidebar-section-title a { color: inherit; text-decoration: none; }
-.toc-sidebar-section-title a:hover { text-decoration: underline; }
+.lode-root .toc-sidebar-section-title { flex: 1 1 auto; min-width: 0; }
+.lode-root .toc-sidebar-section-title a { color: inherit; text-decoration: none; }
+.lode-root .toc-sidebar-section-title a:hover { text-decoration: underline; }
 
-.toc-sidebar-section-count {
+.lode-root .toc-sidebar-section-count {
     background: var(--lode-blue-tint);
     color: var(--lode-blue);
     padding: 0 .45rem;
@@ -632,14 +632,14 @@ body.toc-sidebar-closed { margin-left: 5rem; }
 }
 
 /* --- Lists --- */
-.toc-sidebar-list {
+.lode-root .toc-sidebar-list {
     list-style: none;
     padding: .15rem 0 .35rem .9rem;
     margin: 0 0 0 .35rem;
     border-left: 1px dashed var(--lode-blue-hairline);
 }
-.toc-sidebar-list li { margin: 0; }
-.toc-sidebar-list a {
+.lode-root .toc-sidebar-list li { margin: 0; }
+.lode-root .toc-sidebar-list a {
     display: block;
     color: var(--lode-text);
     text-decoration: none;
@@ -648,31 +648,31 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     text-overflow: ellipsis;
     font-size: .85rem;
 }
-.toc-sidebar-list a:hover  { background: var(--lode-blue-tint); color: var(--lode-blue); }
-.toc-sidebar-list a.active { background: var(--lode-blue); color: var(--lode-bg); }
+.lode-root .toc-sidebar-list a:hover  { background: var(--lode-blue-tint); color: var(--lode-blue); }
+.lode-root .toc-sidebar-list a.active { background: var(--lode-blue); color: var(--lode-bg); }
 
 /* --- Albero gerarchico --- */
-.toc-tree-root,
-.toc-tree-children {
+.lode-root .toc-tree-root,
+.lode-root .toc-tree-children {
     list-style: none;
     margin: 0;
     padding-left: .9rem;
     border-left: 1px dashed var(--lode-blue-hairline);
 }
-.toc-tree-root {
+.lode-root .toc-tree-root {
     margin-left: .35rem;
     padding-top: .15rem;
     padding-bottom: .35rem;
 }
-.toc-tree-children {
+.lode-root .toc-tree-children {
     margin-left: .15rem;
     padding-top: .1rem;
 }
 
-.toc-node { margin: 0; }
+.lode-root .toc-node { margin: 0; }
 
-.toc-tree-branch > .toc-tree-summary,
-.toc-tree-leaf {
+.lode-root .toc-tree-branch > .toc-tree-summary,
+.lode-root .toc-tree-leaf {
     display: block;
     padding: .15rem .4rem;
     color: var(--lode-text);
@@ -684,13 +684,13 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     text-overflow: ellipsis;
 }
 
-.toc-tree-branch > .toc-tree-summary {
+.lode-root .toc-tree-branch > .toc-tree-summary {
     list-style: none;
     position: relative;
     padding-left: 1rem;
 }
-.toc-tree-branch > .toc-tree-summary::-webkit-details-marker { display: none; }
-.toc-tree-branch > .toc-tree-summary::before {
+.lode-root .toc-tree-branch > .toc-tree-summary::-webkit-details-marker { display: none; }
+.lode-root .toc-tree-branch > .toc-tree-summary::before {
     content: "\25B8";
     position: absolute;
     left: .15rem;
@@ -700,29 +700,29 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     font-size: .65rem;
     transition: transform .15s ease;
 }
-.toc-tree-branch[open] > .toc-tree-summary::before { transform: translateY(-50%) rotate(90deg); }
+.lode-root .toc-tree-branch[open] > .toc-tree-summary::before { transform: translateY(-50%) rotate(90deg); }
 
-.toc-tree-branch > .toc-tree-summary a { color: var(--lode-text); text-decoration: none; }
-.toc-tree-leaf { padding-left: 1rem; }
+.lode-root .toc-tree-branch > .toc-tree-summary a { color: var(--lode-text); text-decoration: none; }
+.lode-root .toc-tree-leaf { padding-left: 1rem; }
 
-.toc-tree-branch > .toc-tree-summary:hover,
-.toc-tree-leaf:hover {
+.lode-root .toc-tree-branch > .toc-tree-summary:hover,
+.lode-root .toc-tree-leaf:hover {
     background: var(--lode-blue-tint);
     color: var(--lode-blue);
 }
 
-.toc-tree-branch > .toc-tree-summary a.active,
-.toc-tree-leaf.active {
+.lode-root .toc-tree-branch > .toc-tree-summary a.active,
+.lode-root .toc-tree-leaf.active {
     background: var(--lode-blue);
     color: var(--lode-bg);
 }
 
 /* --- Sidebar: nascosta sotto 992px --- */
 @media (max-width: 991.98px) {
-    #toc-sidebar,
-    #toc-sidebar .toc-sidebar-toggle { display: none !important; }
-    body.toc-sidebar-open,
-    body.toc-sidebar-closed {
+    .lode-root #toc-sidebar,
+    .lode-root #toc-sidebar .toc-sidebar-toggle { display: none !important; }
+    .lode-root.toc-sidebar-open,
+    .lode-root.toc-sidebar-closed {
         margin-left: 0 !important;
         padding-left: 0 !important;
     }
@@ -730,15 +730,15 @@ body.toc-sidebar-closed { margin-left: 5rem; }
 
 /* --- Mobile: slide-over --- */
 @media (max-width: 768px) {
-    body.toc-sidebar-open,
-    body.toc-sidebar-closed { margin-left: 1rem; }
-    .toc-sidebar { box-shadow: 4px 0 12px rgba(0,0,0,.12); }
-    .toc-sidebar.closed {
+    .lode-root.toc-sidebar-open,
+    .lode-root.toc-sidebar-closed { margin-left: 1rem; }
+    .lode-root .toc-sidebar { box-shadow: 4px 0 12px rgba(0,0,0,.12); }
+    .lode-root .toc-sidebar.closed {
         transform: translateX(calc(-1 * var(--toc-sidebar-w)));
         width: var(--toc-sidebar-w);
     }
-    .toc-sidebar.closed .toc-sidebar-inner { display: block; }
-    .toc-sidebar.closed .toc-sidebar-toggle { right: -2rem; }
+    .lode-root .toc-sidebar.closed .toc-sidebar-inner { display: block; }
+    .lode-root .toc-sidebar.closed .toc-sidebar-toggle { right: -2rem; }
 }
 
 
@@ -746,7 +746,7 @@ body.toc-sidebar-closed { margin-left: 5rem; }
    9. FLOATING SEARCH
    ========================================================================== */
 
-.toc-float-search {
+.lode-root .toc-float-search {
     position: fixed;
     top: 50%;
     right: 1.5rem;
@@ -756,7 +756,7 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     align-items: center;
 }
 
-.toc-float-search-toggle {
+.lode-root .toc-float-search-toggle {
     width: 42px;
     height: 42px;
     border-radius: 50%;
@@ -770,7 +770,7 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     cursor: pointer;
 }
 
-.toc-float-search-panel {
+.lode-root .toc-float-search-panel {
     display: flex;
     align-items: center;
     gap: 0.4rem;
@@ -780,13 +780,13 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     transition: width 0.2s ease, opacity 0.2s ease;
 }
 
-.toc-float-search.open .toc-float-search-panel {
+.lode-root .toc-float-search.open .toc-float-search-panel {
     width: 320px;
     opacity: 1;
     margin-right: 0.5rem;
 }
 
-.toc-float-search-input {
+.lode-root .toc-float-search-input {
     border: 1px solid var(--lode-border);
     border-radius: 4px;
     padding: 6px 10px;
@@ -795,14 +795,14 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     min-width: 0;
 }
 
-.toc-float-search-count {
+.lode-root .toc-float-search-count {
     font-size: 0.8rem;
     color: var(--lode-muted);
     min-width: 2.5rem;
     text-align: center;
 }
 
-.toc-float-search-nav {
+.lode-root .toc-float-search-nav {
     width: 28px;
     height: 28px;
     border: 1px solid var(--lode-border);
@@ -814,9 +814,9 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     cursor: pointer;
 }
 
-.toc-search-dim { opacity: 0.35; }
+.lode-root .toc-search-dim { opacity: 0.35; }
 
-.toc-search-current {
+.lode-root .toc-search-current {
     outline: 3px solid var(--lode-blue);
     outline-offset: 2px;
 }
@@ -826,13 +826,13 @@ body.toc-sidebar-closed { margin-left: 5rem; }
    10. SINGLE RESOURCE FRONTMATTER
    ========================================================================== */
 
-.resource-frontmatter {
+.lode-root .resource-frontmatter {
     border-bottom: 1px solid var(--lode-border);
     padding-bottom: .75rem;
     margin-bottom: .5rem;
 }
 
-.resource-title {
+.lode-root .resource-title {
     color: var(--lode-heading);
     font-weight: 700;
     font-size: 170%;
@@ -840,7 +840,7 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     margin: 0;
 }
 
-.resource-subtitle {
+.lode-root .resource-subtitle {
     color: var(--lode-text);
     font-style: italic;
     font-size: 105%;
@@ -849,13 +849,13 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     padding: 0;
 }
 
-.resource-subtitle-ontology {
+.lode-root .resource-subtitle-ontology {
     font-style: normal;
     font-weight: 600;
     color: var(--lode-heading);
 }
 
-.resource-meta-line {
+.lode-root .resource-meta-line {
     display: flex;
     align-items: center;
     gap: .5rem;
@@ -863,25 +863,25 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     color: var(--lode-muted);
 }
 
-.resource-meta-uri { max-width: 60%; }
+.lode-root .resource-meta-uri { max-width: 60%; }
 
-.resource-meta-link {
+.lode-root .resource-meta-link {
     color: var(--lode-link) !important;
     text-decoration: none !important;
 }
-.resource-meta-link:hover {
+.lode-root .resource-meta-link:hover {
     text-decoration: underline !important;
     text-decoration-thickness: 2px !important;
 }
 
 /* --- Accordion metadata --- */
-.metadata-accordion-summary {
+.lode-root .metadata-accordion-summary {
     cursor: pointer;
     list-style: none;
 }
-.metadata-accordion-summary::-webkit-details-marker { display: none; }
+.lode-root .metadata-accordion-summary::-webkit-details-marker { display: none; }
 
-.metadata-accordion-toggle {
+.lode-root .metadata-accordion-toggle {
     display: inline-flex;
     align-items: center;
     gap: .35rem;
@@ -892,20 +892,20 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     font-size: .85rem;
     cursor: pointer;
 }
-.metadata-accordion-toggle:hover {
+.lode-root .metadata-accordion-toggle:hover {
     background: var(--lode-blue);
     color: var(--lode-bg);
 }
 /* Inline SVG icons (see templates/_icons.html): sized by the font size, coloured by the text. */
-.lode-icon { width: 1em; height: 1em; fill: currentColor; vertical-align: -.125em; }
+.lode-root .lode-icon { width: 1em; height: 1em; fill: currentColor; vertical-align: -.125em; }
 
 /* TOC sidebar toggle: both chevrons are in the page, show the one that matches the state. */
-.toc-sidebar .toc-icon-expand { display: none; }
-.toc-sidebar.closed .toc-icon-collapse { display: none; }
-.toc-sidebar.closed .toc-icon-expand { display: inline-block; }
+.lode-root .toc-sidebar .toc-icon-expand { display: none; }
+.lode-root .toc-sidebar.closed .toc-icon-collapse { display: none; }
+.lode-root .toc-sidebar.closed .toc-icon-expand { display: inline-block; }
 
-.metadata-accordion-toggle .lode-icon { transition: transform .2s ease; }
-.metadata-accordion[open] .metadata-accordion-toggle .lode-icon { transform: rotate(180deg); }
+.lode-root .metadata-accordion-toggle .lode-icon { transition: transform .2s ease; }
+.lode-root .metadata-accordion[open] .metadata-accordion-toggle .lode-icon { transform: rotate(180deg); }
 
 
 /* ==========================================================================
@@ -913,7 +913,7 @@ body.toc-sidebar-closed { margin-left: 5rem; }
    ========================================================================== */
 
 /* A native <details>: the summary is the button, no marker, aligned to the right. */
-.prov-summary {
+.lode-root .prov-summary {
     display: flex;
     justify-content: flex-end;
     align-items: center;
@@ -928,17 +928,17 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     text-transform: uppercase;
     color: var(--lode-blue);
 }
-.prov-summary::-webkit-details-marker { display: none; }
-.prov-summary:hover { background: var(--lode-link-hover-bg); }
-.prov-accordion[open] > .prov-summary { background: var(--lode-blue-tint); }
+.lode-root .prov-summary::-webkit-details-marker { display: none; }
+.lode-root .prov-summary:hover { background: var(--lode-link-hover-bg); }
+.lode-root .prov-accordion[open] > .prov-summary { background: var(--lode-blue-tint); }
 
-.prov-summary .lode-icon { transition: transform 0.2s ease; }
-.prov-accordion[open] > .prov-summary .lode-icon { transform: rotate(90deg); }
+.lode-root .prov-summary .lode-icon { transition: transform 0.2s ease; }
+.lode-root .prov-accordion[open] > .prov-summary .lode-icon { transform: rotate(90deg); }
 
-.prov-body { padding: .5rem; }
+.lode-root .prov-body { padding: .5rem; }
 
 /* Tabs: one button per serialization, one visible pane (switched in _scripts.html). */
-.prov-tabs {
+.lode-root .prov-tabs {
     display: flex;
     justify-content: flex-end;
     font-size: .875em;
@@ -947,7 +947,7 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     list-style: none;
     border-bottom: 1px solid var(--lode-border);
 }
-.prov-tab {
+.lode-root .prov-tab {
     padding: .25rem .5rem;
     margin-bottom: -1px;
     background: none;
@@ -956,15 +956,15 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     color: var(--lode-blue);
     cursor: pointer;
 }
-.prov-tab:hover { border-color: var(--lode-blue-hairline); }
-.prov-tab.active {
+.lode-root .prov-tab:hover { border-color: var(--lode-blue-hairline); }
+.lode-root .prov-tab.active {
     background: var(--lode-bg);
     border-color: var(--lode-border) var(--lode-border) var(--lode-bg);
     color: var(--lode-text);
 }
-.prov-pane pre { margin-bottom: 0; font-size: .875em; }
-.prov-pane { display: none; }
-.prov-pane.active { display: block; }
+.lode-root .prov-pane pre { margin-bottom: 0; font-size: .875em; }
+.lode-root .prov-pane { display: none; }
+.lode-root .prov-pane.active { display: block; }
 
 
 /* ==========================================================================
@@ -972,14 +972,14 @@ body.toc-sidebar-closed { margin-left: 5rem; }
    Reader warnings, shown top right and dismissed by click or after a few seconds.
    ========================================================================== */
 
-.lode-toasts {
+.lode-root .lode-toasts {
     position: fixed;
     top: 0;
     right: 0;
     z-index: 1100;
     padding: 1rem;
 }
-.lode-toast {
+.lode-root .lode-toast {
     width: 350px;
     max-width: 100%;
     margin-bottom: .75rem;
@@ -988,81 +988,81 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     border-radius: .375rem;
     box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15);
 }
-.lode-toast-head {
+.lode-root .lode-toast-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: .5rem .75rem;
     border-bottom: 1px solid rgba(0, 0, 0, .1);
 }
-.lode-toast-close {
+.lode-root .lode-toast-close {
     background: none;
     border: 0;
     font-size: 1.25rem;
     line-height: 1;
     cursor: pointer;
 }
-.lode-toast-body { padding: .75rem; word-wrap: break-word; }
+.lode-root .lode-toast-body { padding: .75rem; word-wrap: break-word; }
 
 
 /* ==========================================================================
    12. MARKDOWN RENDERING
    ========================================================================== */
 
-.inline-markdown > *:last-child {
+.lode-root .inline-markdown > *:last-child {
     display: block !important;
     margin-bottom: 0 !important;
 }
 
-.inline-markdown > *:last-child:not(pre) {
+.lode-root .inline-markdown > *:last-child:not(pre) {
     display: inline !important;
     margin-bottom: 0 !important;
 }
 
-.markdown-with-badge { display: inline !important; }
-.markdown-with-badge:has(pre) { display: block !important; }
+.lode-root .markdown-with-badge { display: inline !important; }
+.lode-root .markdown-with-badge:has(pre) { display: block !important; }
 
 /* I blocchi pre devono restare block anche dentro le card */
-.markdown-with-badge pre,
-.inline-markdown pre {
+.lode-root .markdown-with-badge pre,
+.lode-root .inline-markdown pre {
     display: block !important;
     width: 100%;
     white-space: pre;
 }
 
-.markdown-with-badge p { margin-bottom: 0; }
-.markdown-with-badge p:last-child {
+.lode-root .markdown-with-badge p { margin-bottom: 0; }
+.lode-root .markdown-with-badge p:last-child {
     display: inline !important;
     margin-bottom: 0 !important;
 }
 
 /* Rientro liste: i bullet non devono toccare il bordo sinistro */
-.render-markdown ul,
-.render-markdown ol {
+.lode-root .render-markdown ul,
+.lode-root .render-markdown ol {
     padding-left: 1.5rem !important;
     margin-bottom: 0.5rem;
 }
 
 /* Se l'ultimo elemento e' una lista, la lista va in linea */
-.markdown-with-badge ul:last-child,
-.markdown-with-badge ol:last-child {
+.lode-root .markdown-with-badge ul:last-child,
+.lode-root .markdown-with-badge ol:last-child {
     display: inline !important;
     margin-bottom: 0 !important;
     padding-left: 0 !important;
 }
 
-.markdown-with-badge ul:last-child > li:last-child,
-.markdown-with-badge ol:last-child > li:last-child {
+.lode-root .markdown-with-badge ul:last-child > li:last-child,
+.lode-root .markdown-with-badge ol:last-child > li:last-child {
     display: inline !important;
 }
 
-.markdown-with-badge ul:last-child > li,
-.markdown-with-badge ol:last-child > li {
+.lode-root .markdown-with-badge ul:last-child > li,
+.lode-root .markdown-with-badge ol:last-child > li {
     list-style-type: none !important;
 }
 
 /* Ridisegno del bullet per l'elemento reso inline */
-.markdown-with-badge ul:last-child > li::before {
+.lode-root .markdown-with-badge ul:last-child > li::before {
     content: "\2022";
     padding-right: 10px;
     margin-left: 0.65rem;
@@ -1077,12 +1077,12 @@ body.toc-sidebar-closed { margin-left: 5rem; }
    Submission form, toggle url/file, button pill.
    ========================================================================== */
 
-.submission-form-container {
+.lode-root .submission-form-container {
     border-bottom: 2px solid var(--lode-blue-dark);
     padding: 2rem 4rem 2rem 6rem;
 }
 
-.button {
+.lode-root .button {
     display: inline-block;
     padding: .65rem 1.6rem;
     border: 2px solid var(--lode-blue);
@@ -1098,39 +1098,39 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     transition: background-color .15s ease, color .15s ease;
 }
 
-.button:hover,
-.button:focus-visible {
+.lode-root .button:hover,
+.lode-root .button:focus-visible {
     background: var(--lode-blue);
     color: var(--lode-bg);
 }
 
-.button:active {
+.lode-root .button:active {
     background: var(--lode-yellow);
     border-color: var(--lode-blue);
     color: var(--lode-text);
 }
 
-.button:focus-visible {
+.lode-root .button:focus-visible {
     outline: 2px solid var(--lode-blue);
     outline-offset: 2px;
 }
 
-.button:disabled {
+.lode-root .button:disabled {
     border-color: var(--lode-border);
     background: var(--lode-bg);
     color: var(--lode-muted);
     cursor: not-allowed;
 }
 
-.info-icon {
+.lode-root .info-icon {
     cursor: pointer;
     color: var(--lode-alert);
     font-size: 1.1rem;
 }
-.info-icon:hover { color: var(--lode-blue-dark); }
+.lode-root .info-icon:hover { color: var(--lode-blue-dark); }
 
 /* --- Toggle url / file --- */
-.toggle-switch {
+.lode-root .toggle-switch {
     position: relative;
     display: inline-block;
     background: var(--lode-bg);
@@ -1142,7 +1142,7 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     padding: 0;
 }
 
-.toggle-option {
+.lode-root .toggle-option {
     display: inline-block;
     padding: 8px 24px;
     font-size: 14px;
@@ -1152,10 +1152,10 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     z-index: 2;
 }
 
-.toggle-option.inactive { color: var(--lode-blue); opacity: 0.5; }
-.toggle-option.active   { color: var(--lode-text); }
+.lode-root .toggle-option.inactive { color: var(--lode-blue); opacity: 0.5; }
+.lode-root .toggle-option.active   { color: var(--lode-text); }
 
-.toggle-slider {
+.lode-root .toggle-slider {
     position: absolute;
     top: 0;
     bottom: 0;
@@ -1165,66 +1165,66 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     z-index: 1;
 }
 
-.toggle-slider.url-mode  { left: 0;   width: 50%; }
-.toggle-slider.file-mode { left: 50%; width: 50%; }
+.lode-root .toggle-slider.url-mode  { left: 0;   width: 50%; }
+.lode-root .toggle-slider.file-mode { left: 50%; width: 50%; }
 
 /* LODE-style entity card */
-.entity-card {
+.lode-root .entity-card {
     border: 1px solid #dee2e6;
     border-radius: 0.5rem;
     margin-bottom: 1.5rem;
     background: #fff;
 }
 
-.entity-header {
+.lode-root .entity-header {
     background: #f8f9fa;
     padding: 1rem 1.25rem;
     border-bottom: 1px solid #dee2e6;
     border-radius: 0.5rem 0.5rem 0 0;
 }
 
-.entity-label {
+.lode-root .entity-label {
     font-size: 1.25rem;
     font-weight: 600;
     color: #0d6efd;
     margin: 0;
 }
 
-.entity-label a {
+.lode-root .entity-label a {
     color: inherit;
     text-decoration: none;
 }
 
-.entity-label a:hover {
+.lode-root .entity-label a:hover {
     text-decoration: underline;
 }
 
-.back-to-toc {
+.lode-root .back-to-toc {
     font-size: 0.8rem;
     color: #6c757d;
 }
 
-.back-to-toc a {
+.lode-root .back-to-toc a {
     color: #6c757d;
     text-decoration: none;
 }
 
-.back-to-toc a:hover {
+.lode-root .back-to-toc a:hover {
     color: #0d6efd;
 }
 
-.entity-uri {
+.lode-root .entity-uri {
     font-family: monospace;
     font-size: 0.85rem;
     color: #495057;
     word-break: break-all;
 }
 
-.entity-body {
+.lode-root .entity-body {
     padding: 1.25rem;
 }
 
-.entity-definition {
+.lode-root .entity-definition {
     font-size: 1rem;
     color: #212529;
     margin-bottom: 1.25rem;
@@ -1232,45 +1232,45 @@ body.toc-sidebar-closed { margin-left: 5rem; }
 }
 
 /* Semantic sections */
-.semantic-section {
+.lode-root .semantic-section {
     margin-bottom: 0.75rem;
 }
 
-.semantic-title {
+.lode-root .semantic-title {
     font-weight: 600;
     color: #495057;
     margin-right: 0.5rem;
 }
 
-.semantic-items {
+.lode-root .semantic-items {
     display: inline;
 }
 
-.semantic-item {
+.lode-root .semantic-item {
     color: #0d6efd;
     text-decoration: none;
 }
 
-.semantic-item:hover {
+.lode-root .semantic-item:hover {
     text-decoration: underline;
 }
 
-.semantic-item.external {
+.lode-root .semantic-item.external {
     color: #6f42c1;
 }
 
-.semantic-item.external::after {
+.lode-root .semantic-item.external::after {
     content: ' ↗';
     font-size: 0.75em;
 }
 
-.semantic-separator {
+.lode-root .semantic-separator {
     color: #6c757d;
     margin: 0 0.25rem;
 }
 
 /* Subscript style for type indicators */
-.type-indicator {
+.lode-root .type-indicator {
     font-size: 0.7rem;
     vertical-align: sub;
     color: #6c757d;
@@ -1278,7 +1278,7 @@ body.toc-sidebar-closed { margin-left: 5rem; }
 }
 
 /* Anchor offset */
-.anchor-offset {
+.lode-root .anchor-offset {
     scroll-margin-top: 1rem;
 }
 
@@ -1290,33 +1290,33 @@ body.toc-sidebar-closed { margin-left: 5rem; }
    ========================================================================== */
 
 /* "anywhere" breaks only when a word would overflow, unlike break-all */
-.lode-page a,
-.lode-page code,
-.lode-page dd,
-.lode-page .lode-card-body {
+.lode-root .lode-page a,
+.lode-root .lode-page code,
+.lode-root .lode-page dd,
+.lode-root .lode-page .lode-card-body {
     overflow-wrap: anywhere;
 }
 
 /* Header IRI: wrap on as many lines as needed instead of being cut */
-.resource-meta-uri {
+.lode-root .resource-meta-uri {
     min-width: 0;
     overflow-wrap: anywhere;
 }
 
 @media (max-width: 767.98px) {
-    .submission-form-container { padding: 1.5rem 1rem; }
-    .submission-form-container img {
+    .lode-root .submission-form-container { padding: 1.5rem 1rem; }
+    .lode-root .submission-form-container img {
         display: block;
         max-width: 10rem;
         margin: 0 auto 1rem;
     }
-    .resource-meta-uri { max-width: 100%; }
+    .lode-root .resource-meta-uri { max-width: 100%; }
 }
 
 @media (max-width: 575.98px) {
     /* full-width toggle: the 50% slider keeps working */
-    .toggle-switch { display: flex; width: 100%; }
-    .toggle-option { flex: 1 1 0; padding: 8px 12px; text-align: center; }
+    .lode-root .toggle-switch { display: flex; width: 100%; }
+    .lode-root .toggle-option { flex: 1 1 0; padding: 8px 12px; text-align: center; }
 }
 
 
@@ -1325,7 +1325,7 @@ body.toc-sidebar-closed { margin-left: 5rem; }
    Shared by the index page and the viewer (live and static site).
    ========================================================================== */
 
-.site-footer {
+.lode-root .site-footer {
     margin-top: 3rem;
     padding: 1rem;
     border-top: 1px solid var(--lode-blue-hairline);
@@ -1334,7 +1334,7 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     color: var(--lode-muted);
 }
 
-.site-footer a { color: var(--lode-blue); }
+.lode-root .site-footer a { color: var(--lode-blue); }
 
 
 /* ==========================================================================
@@ -1342,16 +1342,16 @@ body.toc-sidebar-closed { margin-left: 5rem; }
    The frame of the viewer page: content width, sections, jump lists, namespaces.
    ========================================================================== */
 
-.lode-page {
+.lode-root .lode-page {
     width: 100%;
     margin: 0 auto;
     padding: 1.5rem 1rem;
 }
 @media (min-width: 768px) {
-    .lode-page { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .lode-root .lode-page { padding-left: 1.5rem; padding-right: 1.5rem; }
 }
 
-.lode-alert {
+.lode-root .lode-alert {
     margin-bottom: 1rem;
     padding: 1rem;
     border: 1px solid #f1aeb5;
@@ -1359,45 +1359,45 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     color: #58151c;
 }
 
-.lode-mono { font-family: Menlo, Consolas, "DejaVu Sans Mono", Monaco, monospace; }
+.lode-root .lode-mono { font-family: Menlo, Consolas, "DejaVu Sans Mono", Monaco, monospace; }
 
-.metadata-accordion-body { padding: 1rem; }
+.lode-root .metadata-accordion-body { padding: 1rem; }
 
 /* The export buttons under the metadata */
-.lode-export dl { margin: 0; padding-bottom: 1rem; }
-.lode-export dt { margin-bottom: .25rem; }
-.lode-export dd { margin-left: 3rem; }
+.lode-root .lode-export dl { margin: 0; padding-bottom: 1rem; }
+.lode-root .lode-export dt { margin-bottom: .25rem; }
+.lode-root .lode-export dd { margin-left: 3rem; }
 
 /* A section of the page: a title with its count, a list of jump links, then the cards */
-.lode-section { margin-bottom: 3rem; }
-.lode-section-head {
+.lode-root .lode-section { margin-bottom: 3rem; }
+.lode-root .lode-section-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     margin-bottom: 1.5rem;
 }
-.lode-section-head .lode-count { font-size: 1rem; }
-.lode-back { font-size: 1rem; text-decoration: underline; }
+.lode-root .lode-section-head .lode-count { font-size: 1rem; }
+.lode-root .lode-back { font-size: 1rem; text-decoration: underline; }
 
-.lode-jump {
+.lode-root .lode-jump {
     margin-bottom: 1.5rem;
     padding: 1rem;
     border: 1px solid var(--lode-blue-dark);
     background-color: #F4FFFF;
 }
-.lode-jump-label { margin: 5px 0 .5rem; font-weight: bold; }
-.lode-jump-links { display: flex; flex-wrap: wrap; gap: .5rem; }
+.lode-root .lode-jump-label { margin: 5px 0 .5rem; font-weight: bold; }
+.lode-root .lode-jump-links { display: flex; flex-wrap: wrap; gap: .5rem; }
 
 /* Namespace declarations: prefix and URI side by side, stacked on narrow screens */
-.lode-namespaces { display: grid; grid-template-columns: 1fr; margin: 0; }
-.lode-namespaces dt { font-weight: bold; }
-.lode-namespaces dd { margin: 0; overflow-wrap: break-word; }
+.lode-root .lode-namespaces { display: grid; grid-template-columns: 1fr; margin: 0; }
+.lode-root .lode-namespaces dt { font-weight: bold; }
+.lode-root .lode-namespaces dd { margin: 0; overflow-wrap: break-word; }
 @media (min-width: 576px) {
-    .lode-namespaces { grid-template-columns: 25% 1fr; }
+    .lode-root .lode-namespaces { grid-template-columns: 25% 1fr; }
 }
 
 /* An image inside rendered markdown (the class is set by the sanitizer hook in _scripts.html) */
-.lode-img {
+.lode-root .lode-img {
     max-width: 100%;
     height: auto;
     margin: .5rem 0;
@@ -1409,7 +1409,7 @@ body.toc-sidebar-closed { margin-left: 5rem; }
 /* SKOS RELATED STYLES */
 
 /* SKOS sidebar: the concept taxonomy as nested lists */
-.toc-tree, .toc-tree ul { list-style: none; margin: 0; padding-left: 0; }
-.toc-tree ul { padding-left: 1rem; border-left: 1px solid rgba(128, 128, 128, 0.3); }
-.toc-tree summary { cursor: pointer; }
+.lode-root .toc-tree, .lode-root .toc-tree ul { list-style: none; margin: 0; padding-left: 0; }
+.lode-root .toc-tree ul { padding-left: 1rem; border-left: 1px solid rgba(128, 128, 128, 0.3); }
+.lode-root .toc-tree summary { cursor: pointer; }
 

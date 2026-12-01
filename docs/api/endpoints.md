@@ -34,6 +34,7 @@ Render an artefact as HTML or RDF.
 | `warnings` | bool | no | Include reader warnings |
 | `cache` | bool | no | Use URL cache (default `true`) |
 | `links_base` | string | no | Site-relative path (e.g. `/lode/preview`) that every link of the page points to, instead of `/extract`. See [Embedding the page](#embedding-the-page) |
+| `embed` | bool | no | Return an HTML fragment to place inside another page instead of a whole document (default `false`). See [Embedding the page](#embedding-the-page) |
 
 Returns HTML by default. Returns RDF when `format` is set or the `Accept` header requests a serialization MIME type.
 
@@ -45,7 +46,18 @@ The response carries the token of the stored upload in the `X-LODE-Upload-Id` he
 
 ## Embedding the page
 
-A service that shows the page inside its own pages, and forwards the browser's requests to LODE (a proxy), sets `links_base` to the route it forwards from. Every link of the page (resources, exports, other ontologies) then points to that route, and `links_base` is repeated in each link, so the next page keeps it.
+A service that shows the page inside its own pages, and forwards the browser's requests to LODE (a proxy), sets `embed=true` and `links_base` to the route it forwards from:
+
+- `embed=true` returns a fragment, `<div class="lode-root lode-embed">…</div>`, with no `<html>`, `<head>`, sidebar or footer.
+- Every link of the fragment (resources, exports, other ontologies) points to `links_base`. Both parameters are repeated in each link, so the next page is a fragment behind the same route.
+
+The host page must:
+
+- load the stylesheet, `/static/style.css` of the LODE service. Every rule in it is under `.lode-root`, so it does not change the rest of the host page;
+- insert the fragment into its HTML as it renders the page (server side). Scripts inside a fragment inserted later with `innerHTML` do not run, and without them the comments are not rendered as markdown and the provenance tabs do not switch;
+- allow the scripts of the fragment: inline scripts, and `marked` and `dompurify` from `cdn.jsdelivr.net`.
+
+The ids of the fragment (`toc`, `namespaces`, the anchors of the entities) must not be used elsewhere in the host page.
 
 For security, `links_base` must be a site-relative path: it starts with `/`, and it has no spaces, `?`, `#` or backslashes. Absolute URLs (`https://…`), `javascript:` and protocol-relative values (`//host`) are refused with an error page (HTTP 400). The value is written into every link of the page: accepting a URL would let anyone craft a LODE link whose page sends readers to another site.
 

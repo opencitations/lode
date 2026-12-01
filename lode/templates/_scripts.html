@@ -33,8 +33,13 @@
 {% endif %}
 
 <script>
-    // RDF provenance tabs: one delegated listener for every card of the page.
-    document.addEventListener("click", function (e) {
+    // The root of this documentation: the page body, or the .lode-embed fragment inside a host
+    // page. Every lookup below starts from it, so nothing of the host page is touched.
+    // currentScript is only set while the script first runs, hence it is read right away.
+    var lodeRoot = document.currentScript.closest(".lode-root") || document;
+
+    // RDF provenance tabs: one delegated listener for every card of the documentation.
+    lodeRoot.addEventListener("click", function (e) {
         var tab = e.target.closest(".prov-tab");
         if (!tab) return;
         var box = tab.closest(".prov-body");
@@ -45,7 +50,9 @@
 </script>
 
 <script>
-    document.addEventListener("DOMContentLoaded", function() {
+    // No DOMContentLoaded: this script comes after the content, so the elements are already
+    // there, and a fragment inserted after the host page loaded would never see that event.
+    (function () {
 
         // Security hooks
         DOMPurify.addHook('afterSanitizeAttributes', function(node) {
@@ -63,7 +70,7 @@
             breaks: false // So line breaks not be added
         });
 
-        const mdElements = document.querySelectorAll('.render-markdown');
+        const mdElements = lodeRoot.querySelectorAll('.render-markdown');
 
         mdElements.forEach(function(el) {
             try {
@@ -97,7 +104,7 @@
                 console.error("Error rendering markdown/html:", e);
             }
         });
-    });
+    })();
 
     function toggleMetadataAccordion(event) {
         event.preventDefault();   // stop the native behaviour: its bubbling is inconsistent
@@ -116,7 +123,7 @@
         const nextBtn = document.getElementById('toc-float-search-next');
         if (!wrap || !toggle || !input) return;
 
-        const cards = Array.from(document.querySelectorAll('.lode-page .lode-card[id]'));
+        const cards = Array.from(lodeRoot.querySelectorAll('.lode-page .lode-card[id]'));
         let matches = [];
         let current = -1;
 
