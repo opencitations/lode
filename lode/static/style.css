@@ -395,6 +395,30 @@ code.bg-light {
     text-align: left;
 }
 
+/* The table of contents at the top of the page: a numbered list of sections, each with its count. */
+.lode-toc-contents { margin-bottom: 3rem; }
+.lode-toc-title { margin: 0 0 1rem; font-weight: 700; }
+.lode-toc-list { margin: 0 0 1rem; padding-left: 2rem; }
+.lode-toc-link { padding: 0 1rem; text-decoration: underline; }
+
+/* The number of entries of a section, next to its name. */
+.lode-count {
+    display: inline-block;
+    margin-left: .25rem;
+    padding: 2px 8px;
+    border: 1px solid var(--lode-border);
+    color: var(--lode-blue);
+    font-size: 0.85rem;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+.lode-count:hover {
+    background: var(--lode-blue);
+    color: var(--lode-bg);
+}
+
 /* Ritorno all'indice */
 .backlink {
     font-size: 10pt !important;
@@ -457,6 +481,7 @@ body.toc-sidebar-closed { margin-left: 5rem; }
 }
 
 .toc-sidebar-title {
+    margin: 0;
     color: var(--lode-blue) !important;
     font-size: .85rem;
     font-weight: 700;

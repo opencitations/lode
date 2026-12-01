@@ -19,7 +19,7 @@
 
     <div class="toc-sidebar-inner">
         <div class="toc-sidebar-header">
-            <h6 class="toc-sidebar-title mb-0">Table of Contents</h6>
+            <h6 class="toc-sidebar-title">Table of Contents</h6>
         </div>
 
         <nav class="toc-sidebar-nav">
@@ -96,30 +96,26 @@
 {% macro contents(toc, namespaces) %}
 {% if toc %}
 <div class="section-header">
-    <div class="mb-5 border-0">
-        <div class="card-body">
-            <h4 id="toc" class="card-title fw-bold mb-3">Table of Contents</h4>
-            <div class="d-flex flex-wrap gap-3">
-                <ol>
-                    {% for section in toc %}
-                        <li>
-                            <a href="#{{ section.id }}" class="text-decoration-underline px-3">
-                                {{ section.label }}
-                                <span class="btn btn-outline-secondary badge ms-1 rounded-circle">{{ section.entries|length }}</span>
-                            </a>
-                        </li>
-                    {% endfor %}
-                    {% if namespaces %}
-                        <li>
-                            <a href="#namespaces" class="text-decoration-underline px-3">
-                                Namespace Declarations
-                                <span class="btn btn-outline-secondary badge ms-1 rounded-circle">{{ namespaces|length }}</span>
-                            </a>
-                        </li>
-                    {% endif %}
-                </ol>
-            </div>
-        </div>
+    <div class="lode-toc-contents">
+        <h4 id="toc" class="lode-toc-title">Table of Contents</h4>
+        <ol class="lode-toc-list">
+            {% for section in toc %}
+                <li>
+                    <a href="#{{ section.id }}" class="lode-toc-link">
+                        {{ section.label }}
+                        <span class="lode-count">{{ section.entries|length }}</span>
+                    </a>
+                </li>
+            {% endfor %}
+            {% if namespaces %}
+                <li>
+                    <a href="#namespaces" class="lode-toc-link">
+                        Namespace Declarations
+                        <span class="lode-count">{{ namespaces|length }}</span>
+                    </a>
+                </li>
+            {% endif %}
+        </ol>
     </div>
 </div>
 {% endif %}
