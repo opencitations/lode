@@ -108,39 +108,28 @@
         {% if e.provenance %}
         <div class="card-footer bg-white py-0">
             {% set prov_id = e.anchor ~ '_prov' %}
-            <div class="accordion accordion-flush prov-accordion" id="{{ prov_id }}_acc">
-                <div class="accordion-item">
-                    <h2 class="accordion-header d-flex justify-content-end" id="{{ prov_id }}_head">
-                        <button class="accordion-button collapsed py-1 px-2 small fw-bold text-uppercase text-primary w-auto" title="RDF provenance"
-                                type="button" data-bs-toggle="collapse" data-bs-target="#{{ prov_id }}"
-                                aria-expanded="false" aria-controls="{{ prov_id }}">
-                            <span>RDF provenance</span> {{ icon('code') }}
-                        </button>
-                    </h2>
-                    <div id="{{ prov_id }}" class="accordion-collapse collapse"
-                         aria-labelledby="{{ prov_id }}_head" data-bs-parent="#{{ prov_id }}_acc">
-                        <div class="accordion-body p-2">
-                            <ul class="nav nav-tabs nav-tabs-sm justify-content-end small mb-0" role="tablist">
-                                {% for p in e.provenance %}
-                                <li class="nav-item" role="presentation">
-                                    <button class="nav-link {% if loop.first %}active{% endif %} py-1 px-2"
-                                            data-bs-toggle="tab" data-bs-target="#{{ prov_id }}_{{ loop.index }}"
-                                            type="button" role="tab">{{ p.label }}</button>
-                                </li>
-                                {% endfor %}
-                            </ul>
-                            <div class="tab-content">
-                                {% for p in e.provenance %}
-                                <div class="tab-pane fade {% if loop.first %}show active{% endif %}"
-                                     id="{{ prov_id }}_{{ loop.index }}" role="tabpanel">
-                                    <pre class="mb-0 small"><code>{{ p.code }}</code></pre>
-                                </div>
-                                {% endfor %}
-                            </div>
-                        </div>
+            {# A native <details>: it opens without JS. The tabs are switched by the handler in _scripts.html. #}
+            <details class="prov-accordion">
+                <summary class="prov-summary" title="RDF provenance">
+                    <span>RDF provenance</span> {{ icon('code') }}
+                </summary>
+                <div class="prov-body">
+                    <ul class="prov-tabs small" role="tablist">
+                        {% for p in e.provenance %}
+                        <li role="presentation">
+                            <button class="prov-tab{% if loop.first %} active{% endif %}" type="button" role="tab"
+                                    data-target="{{ prov_id }}_{{ loop.index }}">{{ p.label }}</button>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% for p in e.provenance %}
+                    <div class="prov-pane{% if loop.first %} active{% endif %}"
+                         id="{{ prov_id }}_{{ loop.index }}" role="tabpanel">
+                        <pre class="mb-0 small"><code>{{ p.code }}</code></pre>
                     </div>
+                    {% endfor %}
                 </div>
-            </div>
+            </details>
         </div>
         {% endif %}
     </div>

@@ -1,9 +1,8 @@
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
 
 {% if model.warnings %}
-<div id="warning-toasts" class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1100"></div>
+<div id="warning-toasts" class="lode-toasts"></div>
 <script>
     (function () {
         var MAX = 5;   // more than this would cover the page; the rest is in the server log
@@ -12,17 +11,17 @@
 
         function show(title, text) {
             var el = document.createElement("div");
-            el.className = "toast text-bg-warning";
+            el.className = "lode-toast";
             el.setAttribute("role", "alert");
-            el.innerHTML = '<div class="toast-header text-bg-warning"><strong class="me-auto"></strong>' +
-                '<button type="button" class="btn-close" data-bs-dismiss="toast"></button></div>' +
-                '<div class="toast-body"></div>';
+            el.innerHTML = '<div class="lode-toast-head"><strong></strong>' +
+                '<button type="button" class="lode-toast-close" aria-label="Close">&times;</button></div>' +
+                '<div class="lode-toast-body"></div>';
             // textContent: messages carry IRIs from the ontology, never inject them as HTML
             el.querySelector("strong").textContent = title;
-            el.querySelector(".toast-body").textContent = text;
+            el.querySelector(".lode-toast-body").textContent = text;
             box.appendChild(el);
-            el.addEventListener("hidden.bs.toast", function () { el.remove(); });
-            new bootstrap.Toast(el, { delay: 8000 }).show();
+            el.querySelector(".lode-toast-close").addEventListener("click", function () { el.remove(); });
+            setTimeout(function () { el.remove(); }, 8000);
         }
 
         warnings.slice(0, MAX).forEach(function (w) { show(w.code, w.message); });
@@ -32,6 +31,18 @@
     })();
 </script>
 {% endif %}
+
+<script>
+    // RDF provenance tabs: one delegated listener for every card of the page.
+    document.addEventListener("click", function (e) {
+        var tab = e.target.closest(".prov-tab");
+        if (!tab) return;
+        var box = tab.closest(".prov-body");
+        box.querySelectorAll(".prov-tab, .prov-pane").forEach(function (n) { n.classList.remove("active"); });
+        tab.classList.add("active");
+        document.getElementById(tab.dataset.target).classList.add("active");
+    });
+</script>
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {

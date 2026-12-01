@@ -747,27 +747,95 @@ body.toc-sidebar-closed { margin-left: 5rem; }
    11. RDF PROVENANCE ACCORDION
    ========================================================================== */
 
-.prov-accordion .accordion-button {
-    background: transparent;
-    box-shadow: none;
-    border-radius: 0;
+/* A native <details>: the summary is the button, no marker, aligned to the right. */
+.prov-summary {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: .25rem;
+    width: fit-content;
+    margin-left: auto;
+    padding: .25rem .5rem;
+    list-style: none;
+    cursor: pointer;
+    font-size: .875em;
+    font-weight: bold;
+    text-transform: uppercase;
     color: var(--lode-blue);
 }
-.prov-accordion .accordion-button:hover {
-    background: var(--lode-link-hover-bg);
+.prov-summary::-webkit-details-marker { display: none; }
+.prov-summary:hover { background: var(--lode-link-hover-bg); }
+.prov-accordion[open] > .prov-summary { background: var(--lode-blue-tint); }
+
+.prov-summary .lode-icon { transition: transform 0.2s ease; }
+.prov-accordion[open] > .prov-summary .lode-icon { transform: rotate(90deg); }
+
+.prov-body { padding: .5rem; }
+
+/* Tabs: one button per serialization, one visible pane (switched in _scripts.html). */
+.prov-tabs {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--lode-border);
 }
-.prov-accordion .accordion-button:not(.collapsed) {
-    background: var(--lode-blue-tint);
+.prov-tab {
+    padding: .25rem .5rem;
+    margin-bottom: -1px;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: .25rem .25rem 0 0;
     color: var(--lode-blue);
-    box-shadow: none;
+    cursor: pointer;
 }
-.prov-accordion .accordion-button:focus { box-shadow: none; }
+.prov-tab:hover { border-color: var(--lode-blue-hairline); }
+.prov-tab.active {
+    background: var(--lode-bg);
+    border-color: var(--lode-border) var(--lode-border) var(--lode-bg);
+    color: var(--lode-text);
+}
+.prov-pane { display: none; }
+.prov-pane.active { display: block; }
 
-/* Via la freccia di default di Bootstrap */
-.prov-accordion .accordion-button::after { display: none; }
 
-.prov-accordion .accordion-button .lode-icon { transition: transform 0.2s ease; }
-.prov-accordion .accordion-button:not(.collapsed) .lode-icon { transform: rotate(90deg); }
+/* ==========================================================================
+   11b. WARNING TOASTS
+   Reader warnings, shown top right and dismissed by click or after a few seconds.
+   ========================================================================== */
+
+.lode-toasts {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 1100;
+    padding: 1rem;
+}
+.lode-toast {
+    width: 350px;
+    max-width: 100%;
+    margin-bottom: .75rem;
+    background: #ffc107;
+    color: #000;
+    border-radius: .375rem;
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15);
+}
+.lode-toast-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: .5rem .75rem;
+    border-bottom: 1px solid rgba(0, 0, 0, .1);
+}
+.lode-toast-close {
+    background: none;
+    border: 0;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+}
+.lode-toast-body { padding: .75rem; word-wrap: break-word; }
 
 
 /* ==========================================================================
