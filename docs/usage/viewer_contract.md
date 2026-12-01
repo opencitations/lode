@@ -105,7 +105,10 @@ The base templates are in `lode/templates/`:
 
 | File | Role |
 |------|------|
-| `page.html` | The whole page. It needs one global from the adapter, `url_for(name, path)`, to find the stylesheet. |
+| `page.html` | The whole page: the document, the sidebar and the footer around `_body.html`. It needs one global from the adapter, `url_for(name, path)`, to find the stylesheet. |
+| `embed.html` | The same content as a fragment, with no document, sidebar or footer, to place inside another page. Everything in it is under `.lode-embed`. |
+| `_body.html` | The content shared by `page.html` and `embed.html`: the title, the metadata, the export buttons, the table of contents and the cards. |
+| `_icons.html` | The macro `icon`, the SVG icons of the viewer. |
 | `_toc.html` | The navigation: the macros `sidebar` and `contents`. |
 | `_card.html` | The macro `card`, the content of one entity. |
 | `_value.html` | The macro `value`, one value with its link, language and nested parts. |
@@ -120,8 +123,9 @@ belongs to SKOS and not to the contract.
 A viewer says where its templates are with `template_dirs()`: the `templates/` folder of
 its profile first, then `lode/templates/`. The first folder that has the file wins. A
 profile therefore replaces a template by giving it the same name, and every template it
-does not provide comes from the base. `page.html` imports `sidebar` and `contents` from
-`_toc.html`, so a profile that replaces `_toc.html` must keep those two macro names.
+does not provide comes from the base. `page.html` imports `sidebar` from `_toc.html` and
+`_body.html` imports `contents`, so a profile that replaces `_toc.html` must keep those two
+macro names.
 
 ## Adding data to a viewer
 

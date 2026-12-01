@@ -1,0 +1,10 @@
+{# The page as a fragment, to place inside another page: no <html>, <head>, sidebar or footer.
+   Everything it needs is under `.lode-embed`, so a host page keeps its own styles. The host loads
+   the stylesheet (`/static/style.css`) itself: where assets live is its choice, not ours. The
+   content is the same as the page's, see _body.html. #}
+
+<div class="lode-root lode-embed">
+    <div class="lode-page">
+        {% include '_body.html' %}
+    </div>
+</div>

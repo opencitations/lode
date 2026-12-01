@@ -399,6 +399,13 @@ def test_web_links_on_a_host_route():
     assert "links_base=%2Flode%2Fpreview" in links.visualize("http://x.org/onto")
 
 
+def test_web_links_keep_the_embedded_view_for_another_ontology():
+    """A link to another ontology stays a fragment when the page is one."""
+    links = _WebLinks(_QS, read_as="owl", lang="it", embed=True)
+    assert "embed=true" in links.visualize("http://x.org/onto")
+    assert "embed" not in _WebLinks(_QS, read_as="owl").visualize("http://x.org/onto")
+
+
 @pytest.mark.parametrize("bad", ["javascript:alert(1)", "//evil.org", "/\\evil.org",
                                  "/a b", "/a?x=1", "/a#f", "evil.org/x",
                                  "https://lumis.example/lode"])

@@ -75,6 +75,35 @@ def test_post_file_exposes_token_and_links_base(fabio_ttl):
     assert "/extract?" not in resp.text
 
 
+def test_post_file_embed_is_a_fragment(fabio_ttl):
+    """embed returns a fragment under .lode-embed whose links keep it embedded."""
+    with open(fabio_ttl, "rb") as f:
+        resp = client.post(
+            "/extract",
+            data={"read_as": "owl", "embed": "true", "links_base": "/lode/preview"},
+            files={"file": ("fabio.ttl", f, "text/turtle")},
+        )
+    assert resp.status_code == 200
+    assert "lode-embed" in resp.text
+    # elements, not class names: the scripts of the page mention those names in their code
+    assert "<aside" not in resp.text and "<footer" not in resp.text
+    assert "embed=true" in resp.text            # navigation stays a fragment
+    assert "/lode/preview?read_as=owl" in resp.text
+    assert re.fullmatch(r"[0-9a-f]{32}", resp.headers["X-LODE-Upload-Id"])
+
+
+def test_post_file_without_embed_is_a_whole_page(fabio_ttl):
+    """Control: the default output is the full document, with no embed marker."""
+    with open(fabio_ttl, "rb") as f:
+        resp = client.post(
+            "/extract",
+            data={"read_as": "owl"},
+            files={"file": ("fabio.ttl", f, "text/turtle")},
+        )
+    # not "<head": the minifier drops that optional tag; the footer is only in the whole page
+    assert "site-footer" in resp.text and "lode-embed" not in resp.text
+
+
 def test_links_base_rejects_script_urls(fabio_ttl):
     """A javascript: links_base is a domain error (HTTP 400), never rendered."""
     with open(fabio_ttl, "rb") as f:

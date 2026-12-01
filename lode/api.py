@@ -115,17 +115,19 @@ class _WebLinks(Links):
     """The addresses of the web service: every page is a request to /extract that keeps the view parameters."""
 
     def __init__(self, nav_qs: str, read_as: Optional[str] = None, lang: Optional[str] = None,
-                 links_base: Optional[str] = None):
+                 links_base: Optional[str] = None, embed: bool = False):
         """`nav_qs` is the query string of the current view (see _nav_qs); `read_as` and `lang` its format and language.
 
         `links_base` replaces "/extract" as the address every link points to. A host that embeds
         the page and proxies it to this service (Lumis) sets it to its own route: the user's
-        browser never talks to LODE directly, so links must lead back to the host.
+        browser never talks to LODE directly, so links must lead back to the host. `embed` is
+        kept in the links to another ontology, so the reader stays in the embedded view.
         """
         self._qs = nav_qs
         self._read_as = read_as
         self._lang = lang
         self._links_base = links_base
+        self._embed = embed
         self._base = links_base or "/extract"
 
     def visualize(self, iri: str) -> Optional[str]:
@@ -136,6 +138,8 @@ class _WebLinks(Links):
         if self._links_base:
             # the other ontology must stay behind the same host route
             params["links_base"] = self._links_base
+        if self._embed:
+            params["embed"] = "true"
         return f"{self._base}?" + urlencode(params)
 
 
@@ -174,12 +178,13 @@ def _check_links_base(links_base: Optional[str]) -> None:
 
 
 def _nav_qs(read_as: str, url, upload_id, lang, imported, closure, partial_import,
-            links_base=None) -> str:
+            links_base=None, embed=False) -> str:
     """Build the query string that keeps the current view parameters in navigation links.
 
     Exactly one of `upload_id` and `url` is emitted, so a link never mixes the two
-    sources. Boolean options are included only when enabled. `links_base` is carried
-    along so that every page reached through a link keeps pointing to the same host route.
+    sources. Boolean options are included only when enabled. `links_base` and `embed` are
+    carried along so that every page reached through a link keeps pointing to the same host
+    route, and stays a fragment.
     """
     p = {"read_as": read_as, "lang": lang or ""}
     p["upload_id" if upload_id else "url"] = upload_id or (url or "")
@@ -191,25 +196,29 @@ def _nav_qs(read_as: str, url, upload_id, lang, imported, closure, partial_impor
         p["partial_import"] = "true"
     if links_base:
         p["links_base"] = links_base
+    if embed:
+        p["embed"] = "true"
 
     return urlencode(p)
 
 def _render_view(request, artefact, *, resource, lang, source_url, upload_id, read_as,
-                 imported=None, closure=None, partial_import=None, links_base=None):
+                 imported=None, closure=None, partial_import=None, links_base=None, embed=False):
     """Render one resource (or the whole artefact) as the minified viewer page.
 
     The page is rendered from the viewer contract alone: every address in it comes from
     _WebLinks, which keeps the current source and options in the query string.
     `links_base` is validated here, the one place both /extract routes go through.
+    With `embed` the output is a fragment (embed.html) instead of a whole document.
     The body is minified after rendering, so Content-Length is recomputed:
     keeping the old value would truncate the response.
     """
     _check_links_base(links_base)
     links = _WebLinks(_nav_qs(read_as, source_url, upload_id, lang, imported, closure, partial_import,
-                              links_base),
-                      read_as, lang, links_base)
+                              links_base, embed),
+                      read_as, lang, links_base, embed)
     data = artefact.viewer.view(resource_uri=resource, language=lang, links=links)
-    resp = _templates_for(artefact.viewer.template_dirs()).TemplateResponse(request, "page.html", dict(data))
+    resp = _templates_for(artefact.viewer.template_dirs()).TemplateResponse(
+        request, "embed.html" if embed else "page.html", dict(data))
     resp.body = _minify(resp.body.decode("utf-8")).encode("utf-8")
     resp.headers["content-length"] = str(len(resp.body))
     return resp
@@ -414,6 +423,7 @@ def extract_get(
     warnings: bool = Query(False, description="Collect and show reader warnings"),
     cache: bool = Query(True, description="Use the disk cache for fetched URLs"),
     links_base: Optional[str] = Query(None, description="Site-relative path (e.g. /lode/preview) the page's links point to instead of /extract, for a host that embeds the page and proxies it to this service"),
+    embed: bool = Query(False, description="Return an HTML fragment to place inside another page, instead of a whole document"),
 ):
     """Render an artefact. Returns HTML by default, or RDF when a serialization
     is requested via the `format` query or the `Accept` header."""
@@ -451,7 +461,7 @@ def extract_get(
     return _render_view(request, artefact, resource=resource, lang=lang,
                         source_url=url, upload_id=upload_id, read_as=read_as,
                         imported=imported, closure=closure, partial_import=partial_import,
-                        links_base=links_base)
+                        links_base=links_base, embed=embed)
 
 
 @app.post("/extract", response_class=HTMLResponse, tags=["extract"],
@@ -467,6 +477,7 @@ async def extract_post(
     closure: Optional[bool] = Form(None, description="Load the full owl:imports closure"),
     warnings: bool = Form(False, description="Collect and show reader warnings"),
     links_base: Optional[str] = Form(None, description="Site-relative path (e.g. /lode/preview) the page's links point to instead of /extract, for a host that embeds the page and proxies it to this service"),
+    embed: bool = Form(False, description="Return an HTML fragment to place inside another page, instead of a whole document"),
 ):
     """Render an artefact from an uploaded file instead of a URL.
 
@@ -487,7 +498,7 @@ async def extract_post(
     resp = _render_view(request, artefact, resource=resource, lang=lang,
                         source_url=None, upload_id=token, read_as=read_as,
                         imported=imported, closure=closure, partial_import=partial_import,
-                        links_base=links_base)
+                        links_base=links_base, embed=embed)
     resp.headers["X-LODE-Upload-Id"] = token
     return resp
 

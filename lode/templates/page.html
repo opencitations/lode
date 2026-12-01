@@ -1,12 +1,9 @@
 {# The whole page, written from the viewer contract (docs/usage/viewer_contract.md).
    Besides model, toc, cards, focus, error and types it needs one global from the adapter,
    `url_for(name, path)`, to find the stylesheet: where the assets live depends on where the
-   page is served from, so it is not data of the artefact. #}
-   
-{% from '_toc.html' import sidebar, contents %}
-{% from '_card.html' import card with context %}
-{% from '_value.html' import value with context %}
-{% from '_metadata.html' import metadata_block with context %}
+   page is served from, so it is not data of the artefact. The content itself is in _body.html. #}
+
+{% from '_toc.html' import sidebar %}
 {% from '_icons.html' import icon %}
 
 <!DOCTYPE html>
@@ -40,104 +37,7 @@
     {% endif %}
 
     <div class="lode-page">
-        {% if error %}<div class="lode-alert" role="alert">{{ error }}</div>{% endif %}
-
-        {% if focus %}
-            {% set current = cards[0] if cards else none %}
-            <details class="metadata-accordion">
-                <summary class="metadata-accordion-summary">
-                    <div class="resource-frontmatter">
-                        <h1 class="resource-title">{{ (current.label or current.iri) if current else focus }}</h1>
-                        <div class="resource-meta-line">
-                            <span class="resource-meta-uri lode-mono">{{ focus }}</span>
-                            <a href="{{ focus }}" target="_blank" class="resource-meta-link" title="Go to Resource">
-                                {{ icon('box-arrow-up-right') }}
-                            </a>
-                        </div>
-                        <p class="resource-subtitle">
-                            as defined in
-                            <span class="resource-subtitle-ontology">{{ model.label or model.iri or "" }}</span>
-                            <button type="button" class="metadata-accordion-toggle" title="Show/hide ontology metadata" onclick="toggleMetadataAccordion(event)">
-                                {{ icon('chevron-down') }}
-                            </button>
-                        </p>
-                    </div>
-                </summary>
-                <div class="metadata-accordion-body">{{ metadata_block(model) }}</div>
-            </details>
-        {% elif model.iri or model.metadata %}
-            <div class="resource-frontmatter">
-                <h1 class="resource-title">{{ model.label or model.iri }}</h1>
-                {% if model.iri %}
-                <div class="resource-meta-line">
-                    <span class="resource-meta-uri lode-mono">{{ model.iri }}</span>
-                    <a href="{{ model.iri }}" target="_blank" class="resource-meta-link" title="Go to Resource">
-                        {{ icon('box-arrow-up-right') }}
-                    </a>
-                </div>
-                {% endif %}
-            </div>
-            {{ metadata_block(model) }}
-        {% endif %}
-
-        {% set downloads = model.serializations | selectattr('href') | list %}
-        {% if downloads %}
-        <section class="lode-export">
-            <dl>
-                <dt>Export {% if focus %}entity{% endif %}</dt>
-                <dd>
-                    {% for s in downloads %}
-                        <a href="{{ s.href }}" class="lode-btn">{{ icon('file-code') }} {{ s.label }}</a>
-                    {% endfor %}
-                </dd>
-            </dl>
-        </section>
-        {% endif %}
-
-        {% if focus %}
-            {% for e in cards %}{{ card(e, toc, focus) }}{% endfor %}
-        {% else %}
-            {{ contents(toc, model.namespaces) }}
-
-            {% for section in toc %}
-                <div id="{{ section.id }}" class="anchor-offset lode-section">
-                    <h3 class="section-header lode-section-head">
-                        {{ section.label }}
-                        <span class="lode-count">{{ section.entries|length }}</span>
-                    </h3>
-                    <div class="lode-jump">
-                        <p class="lode-jump-label">Jump to:</p>
-                        <div class="lode-jump-links">
-                            {% for item in section.entries %}<a href="#{{ item.anchor }}">{{ item.label }}</a>{% endfor %}
-                        </div>
-                    </div>
-                </div>
-                <div class="anchor-offset lode-section">
-                    {% for e in cards | selectattr('type', 'equalto', section.type) %}{{ card(e, toc, focus) }}{% endfor %}
-                </div>
-            {% endfor %}
-
-            {% if model.namespaces %}
-            <div id="namespaces" class="anchor-offset lode-section">
-                <h3 class="section-header lode-section-head">
-                    Namespace Declarations
-                    <a href="#toc" class="lode-back">back to ToC</a>
-                </h3>
-                <dl class="lode-namespaces">
-                    {% for ns in model.namespaces %}
-                        <dt class="lode-mono">{{ ns.prefix }}</dt>
-                        <dd class="lode-mono">{{ ns.uri }}</dd>
-                    {% endfor %}
-                </dl>
-            </div>
-            {% endif %}
-        {% endif %}
-
-        {% if focus and model.href %}
-            <div><a href="{{ model.href }}" class="lode-btn">← Back to full documentation</a></div>
-        {% endif %}
-
-        {% include '_scripts.html' %}
+        {% include '_body.html' %}
     </div>
     <footer class="site-footer">
         <strong>LODE 2.0</strong> ·
