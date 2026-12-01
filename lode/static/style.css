@@ -149,29 +149,66 @@ dd { margin: 0 0 .5em 2em; }
    3. ENTITY CARDS
    ========================================================================== */
 
-.card {
-    border: 1px solid var(--lode-blue-dark) !important;
-    margin-bottom: 20px;
+.lode-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin-bottom: .5rem;
+    border: 1px solid var(--lode-blue-dark);
     background-color: var(--lode-bg);
+    word-wrap: break-word;
 }
 
-.card-header {
-    background-color: transparent !important;
-    border-bottom: 1px solid var(--lode-blue-dark) !important;
-    padding: 5px 8px !important;
-    margin: 0 2px !important;
+.lode-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 2px;
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--lode-blue-dark);
 }
 
-.card-header h4 {
+.lode-card-header h4 {
+    margin: 0 10px 0 0;
     font-size: 1.2rem;
     display: inline-block;
-    margin-right: 10px;
 }
 
-.card-body .row { margin: 0; }
+.lode-card-label { display: inline-block; }
 
-.card a:hover,
-.card a:focus-visible {
+/* DEPRECATED, next to the title of a deprecated entity */
+.lode-flag {
+    margin-left: .5rem;
+    font-size: 0.7em;
+    letter-spacing: 1.5px;
+    color: darkred;
+}
+
+.lode-card-body { flex: 1 1 auto; }
+
+.lode-card-footer {
+    padding: 0 1rem;
+    border-top: 1px solid rgba(0, 0, 0, .175);
+    background-color: #fff;
+}
+
+/* Inside a card: the IRI and the main description */
+.lode-description { padding: 1rem; }
+.lode-description p { margin-bottom: .25rem; }
+.lode-goto { margin-left: .5rem; }
+
+/* A field name ("Comment", "IRI:", "has Characteristics") and its values under it */
+.lode-field {
+    margin: 0;
+    padding-bottom: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #212529;
+}
+.lode-values { margin-left: .5rem; }
+
+.lode-card a:hover,
+.lode-card a:focus-visible {
     text-decoration-thickness: 3px;
     color: var(--lode-blue);
 }
@@ -186,8 +223,8 @@ dd { margin: 0 0 .5em 2em; }
     opacity: 0.8;
 }
 
-.card a.external-ref:hover,
-.card a.external-ref:focus-visible {
+.lode-card a.external-ref:hover,
+.lode-card a.external-ref:focus-visible {
     background-size: 6px 2px;          /* hover: stesso passo, più spesso */
 }
 
@@ -262,14 +299,6 @@ dt, .text-uppercase.fw-bold {
     margin-top: 5px;
 }
 
-/* Blocchi relazioni: bordo tratteggiato LODE */
-.bg-light-subtle {
-    background-color: var(--lode-surface-block) !important;
-    border-top: 1px dashed var(--lode-hairline) !important;
-    border-bottom: 1px dashed var(--lode-hairline) !important;
-    border-radius: 0 !important;
-}
-
 /* IRI inline */
 code.bg-light {
     background-color: transparent !important;
@@ -282,10 +311,28 @@ code.bg-light {
 
 .list-unstyled li { margin-bottom: 4px; }
 
-/* Attributes section */
-.attribute {
+/* Attributes section: the relations of a card, with the LODE dashed rules */
+.lode-attributes {
+    padding: 1rem;
+    background-color: var(--lode-surface-block);
+    border-top: 1px dashed var(--lode-hairline);
+    border-bottom: 1px dashed var(--lode-hairline);
     border-left: 3px solid var(--lode-blue);
 }
+.lode-attribute { margin-bottom: .25rem; }
+.lode-inline { display: inline-block; }
+.lode-comma { margin-right: .25rem; color: #212529; }
+
+/* The characteristics of a property, each with a ticked box */
+.lode-characteristics { margin-bottom: 1rem; }
+.lode-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    font-size: .875em;
+    color: #6c757d;
+}
+.lode-check { text-transform: capitalize; color: #212529; }
 
 /* Metadata of the artefact: a term, then its values indented under it. */
 .lode-meta {
@@ -312,13 +359,19 @@ code.bg-light {
 }
 
 /* Statement in Manchester-like syntax */
-.statement {
+.lode-statement {
+    padding: 1rem;
     background-color: var(--lode-bg);
     font-size: 0.92em;
 }
+.lode-stack {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+}
 
 .logic,
-.statement .logic {
+.lode-statement .logic {
     color: var(--lode-type-logic);
     font-weight: bold;
 }
@@ -1210,7 +1263,7 @@ body.toc-sidebar-closed { margin-left: 5rem; }
 .container-fluid a,
 .container-fluid code,
 .container-fluid dd,
-.container-fluid .card-body {
+.container-fluid .lode-card-body {
     overflow-wrap: anywhere;
 }
 

@@ -116,7 +116,7 @@
         const nextBtn = document.getElementById('toc-float-search-next');
         if (!wrap || !toggle || !input) return;
 
-        const cards = Array.from(document.querySelectorAll('.container-fluid .card[id]'));
+        const cards = Array.from(document.querySelectorAll('.container-fluid .lode-card[id]'));
         let matches = [];
         let current = -1;
 
@@ -164,7 +164,7 @@
                 return;
             }
             matches = cards.filter(card => {
-                const label = card.querySelector('.card-header h4')?.textContent.toLowerCase() || '';
+                const label = card.querySelector('.lode-card-header h4')?.textContent.toLowerCase() || '';
                 return label.includes(q);
             });
             current = -1;

@@ -10,15 +10,15 @@
 {% set priority = ['Is Defined By', 'Comment', 'comment'] %}
 {% set hidden = ['Identifier', 'identifier'] %}
 
-<div class="card mb-2 anchor-offset" id="{{ e.anchor }}">
-    <div class="card-header bg-white pt-2 px-1 d-flex justify-content-between align-items-center">
-        <h4 class="fw-bold mb-0">
-            <div class="d-inline-block {% if e.deprecated %}text-decoration-line-through text-muted{% endif %}">{{ e.label }}</div>
+<div class="lode-card anchor-offset" id="{{ e.anchor }}">
+    <div class="lode-card-header">
+        <h4>
+            <span class="lode-card-label{% if e.deprecated %} deprecated{% endif %}">{{ e.label }}</span>
             {% if types_of_e %}
-                <sup class="badge bg-light text-secondary {{ types_of_e.abbreviation }}" title="{{ types_of_e.singular }}">{{ types_of_e.abbreviation }}</sup>
+                <sup class="lode-badge {{ types_of_e.abbreviation }}" title="{{ types_of_e.singular }}">{{ types_of_e.abbreviation }}</sup>
             {% endif %}
             {% if e.deprecated %}
-                <span class="ms-2" style="font-size: 0.7em; letter-spacing: 1.5px; color: darkred">DEPRECATED</span>
+                <span class="lode-flag">DEPRECATED</span>
             {% endif %}
         </h4>
 
@@ -34,19 +34,19 @@
         {% endif %}
     </div>
 
-    <div class="card-body p-0">
-        <div class="description p-3">
-            <p class="mb-1"><span class="text-dark fw-bold">IRI:</span> {{ e.iri }}
+    <div class="lode-card-body">
+        <div class="lode-description">
+            <p><span class="lode-field">IRI:</span> {{ e.iri }}
             {% if e.href and e.kind == 'page' and e.provenance and e.iri != focus %}
-                <a href="{{ e.href }}" class="ms-2" title="Go to resource documentation">{{ icon('box-arrow-up-right') }}</a>
+                <a href="{{ e.href }}" class="lode-goto" title="Go to resource documentation">{{ icon('box-arrow-up-right') }}</a>
             {% endif %}
             </p>
 
             {% for name in priority %}
                 {% if name in e.relations %}
                     <div>
-                        <h6 class="text-dark fw-bold pb-0 mb-0">{{ name }}</h6>
-                        <div class="ms-2">
+                        <h6 class="lode-field">{{ name }}</h6>
+                        <div class="lode-values">
                             {% for v in e.relations[name] %}{{ value(v) }}{% endfor %}
                         </div>
                     </div>
@@ -59,29 +59,26 @@
             {% if name not in priority and name not in hidden %}{% set _ = shown.append(name) %}{% endif %}
         {% endfor %}
         {% if shown or e.characteristics %}
-        <div class="attribute p-3 border-top border-bottom bg-light-subtle">
+        <div class="lode-attributes">
             {% if e.characteristics %}
-                <div class="mb-3">
-                    <h6 class="fw-bold text-dark pb-0 mb-0">has Characteristics</h6>
-                    <div class="d-flex flex-wrap gap-4 text-secondary small">
+                <div class="lode-characteristics">
+                    <h6 class="lode-field">has Characteristics</h6>
+                    <div class="lode-checks">
                         {% for name in e.characteristics %}
-                            <div class="form-check">
-                                <label class="form-check-label text-capitalize text-dark" style="opacity: 1;">{{ name }}</label>
-                                <input class="form-check-input" type="checkbox" checked disabled>
-                            </div>
+                            <label class="lode-check"><input type="checkbox" checked disabled> {{ name }}</label>
                         {% endfor %}
                     </div>
                 </div>
             {% endif %}
             {% for name in shown %}
-                <div class="mb-1">
-                    <h6 class="fw-bold text-dark pb-0 mb-0">{{ name }}</h6>
-                    <div class="ms-2">
+                <div class="lode-attribute">
+                    <h6 class="lode-field">{{ name }}</h6>
+                    <div class="lode-values">
                         {% for v in e.relations[name] %}
                             {% if v.parts or v.nested %}
                                 <div>{{ value(v, 1) }}</div>
                             {% else %}
-                                <span class="d-inline-block">{{ value(v, 1) }}{% if not loop.last and v.href %}<span class="text-dark me-1">,</span>{% endif %}</span>
+                                <span class="lode-inline">{{ value(v, 1) }}{% if not loop.last and v.href %}<span class="lode-comma">,</span>{% endif %}</span>
                             {% endif %}
                         {% endfor %}
                     </div>
@@ -91,12 +88,12 @@
         {% endif %}
 
         {% if e.statements %}
-        <div class="p-3 statement">
+        <div class="lode-statement">
             {% for name, values in e.statements.items() %}
                 <div>
-                    <h6 class="fw-bold text-dark pb-0 mb-0">{{ name }}</h6>
-                    <div class="ms-2">
-                        <div class="d-flex flex-column gap-1">
+                    <h6 class="lode-field">{{ name }}</h6>
+                    <div class="lode-values">
+                        <div class="lode-stack">
                             {% for v in values %}<div>{{ value(v) }}</div>{% endfor %}
                         </div>
                     </div>
@@ -106,7 +103,7 @@
         {% endif %}
 
         {% if e.provenance %}
-        <div class="card-footer bg-white py-0">
+        <div class="lode-card-footer">
             {% set prov_id = e.anchor ~ '_prov' %}
             {# A native <details>: it opens without JS. The tabs are switched by the handler in _scripts.html. #}
             <details class="prov-accordion">
