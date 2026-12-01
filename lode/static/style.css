@@ -62,29 +62,35 @@
 /* ==========================================================================
    0b. RESET
    What the viewer needs from a CSS reset, scoped to .lode-root so that a host
-   page that embeds the viewer keeps its own. `:where` keeps the specificity of
-   the scope at zero: the rules of the sections below always win over these.
+   page that embeds the viewer keeps its own. The scope class makes these rules
+   stronger than a host's global reset (Tailwind's preflight sets lists, headings,
+   links and SVGs on bare elements); being first, they lose to the sections below.
    ========================================================================== */
 
-:where(.lode-root) *,
-:where(.lode-root) *::before,
-:where(.lode-root) *::after { box-sizing: border-box; }
+.lode-root *,
+.lode-root *::before,
+.lode-root *::after { box-sizing: border-box; }
 
-:where(.lode-root) :is(h1, h2, h3, h4, h5, h6) { margin-top: 0; margin-bottom: .5rem; font-weight: 500; }
-:where(.lode-root) :is(p, ol, ul, dl, pre) { margin-top: 0; margin-bottom: 1rem; }
-:where(.lode-root) :is(ol, ul) { padding-left: 2rem; }
-:where(.lode-root) dd { margin-bottom: .5rem; margin-left: 0; }
-:where(.lode-root) a { color: var(--lode-blue); text-decoration: underline; }
-:where(.lode-root) a:hover { color: var(--lode-blue-dark); }
-:where(.lode-root) small { font-size: .875em; }
-:where(.lode-root) sup { position: relative; top: -.5em; font-size: .75em; line-height: 0; vertical-align: baseline; }
-:where(.lode-root) :is(img, svg) { vertical-align: middle; }
-:where(.lode-root) :is(button, input) { margin: 0; font-family: inherit; font-size: inherit; line-height: inherit; }
-:where(.lode-root) button { border-radius: 0; cursor: pointer; }
-:where(.lode-root) summary { cursor: pointer; }
-:where(.lode-root) table { border-collapse: collapse; }
-:where(.lode-root) th { text-align: inherit; }
-:where(.lode-root) pre { overflow: auto; }
+.lode-root :is(h1, h2, h3, h4, h5, h6) { margin-top: 0; margin-bottom: .5rem; font-weight: 500; }
+.lode-root h4 { font-size: 1.5rem; }
+.lode-root h5 { font-size: 1.25rem; }
+.lode-root h6 { font-size: 1rem; }
+.lode-root :is(p, ol, ul, dl, pre) { margin-top: 0; margin-bottom: 1rem; }
+/* revert: back to the browser's numbers and bullets, whatever the host's reset removed */
+.lode-root :is(ol, ul) { padding-left: 2rem; list-style: revert; }
+.lode-root dd { margin-bottom: .5rem; margin-left: 0; }
+.lode-root a { color: var(--lode-blue); text-decoration: underline; }
+.lode-root a:hover { color: var(--lode-blue-dark); }
+.lode-root small { font-size: .875em; }
+.lode-root sup { position: relative; top: -.5em; font-size: .75em; line-height: 0; vertical-align: baseline; }
+/* revert: images and icons stay inline in the text (a host reset may make them blocks) */
+.lode-root :is(img, svg) { display: revert; vertical-align: middle; }
+.lode-root :is(button, input) { margin: 0; font-family: inherit; font-size: inherit; line-height: inherit; }
+.lode-root button { border-radius: 0; cursor: pointer; }
+.lode-root summary { cursor: pointer; }
+.lode-root table { border-collapse: collapse; }
+.lode-root th { text-align: inherit; }
+.lode-root pre { overflow: auto; }
 
 
 /* ==========================================================================
@@ -116,12 +122,6 @@
 .lode-root h4 { font-weight: bold; }
 .lode-root h5 { font-style: italic; }
 
-.lode-root h1.display-5 {
-    font-size: 170%;
-    border-bottom: 2px solid var(--lode-heading);
-    padding-bottom: 10px;
-}
-
 /* --- Code: stack monospace --- */
 .lode-root pre {
     background-color: var(--lode-surface);
@@ -152,7 +152,7 @@
 .lode-root dt { font-weight: bold; }
 .lode-root dd { margin: 0 0 .5em 2em; }
 
-/* --- Anchor offset per il salto ai frammenti --- */
+/* --- Anchor offset, so a jump to a fragment does not hide the target under the top edge --- */
 .lode-root .anchor-offset { scroll-margin-top: 60px; }
 
 .lode-root .section-header {
@@ -167,7 +167,7 @@
    as W3C TR does not include border radius nor shadows  
    ========================================================================== */
 
-.lode-root .card, .lode-root .btn, .lode-root .alert, .lode-root .form-control, .lode-root .badge, .lode-root .rounded, .lode-root .rounded-pill {
+.lode-root .card, .lode-root .btn, .lode-root .alert, .lode-root .form-control, .lode-root .badge, .lode-root .rounded {
     border-radius: 0 !important;
     box-shadow: none !important;
 }
@@ -241,7 +241,7 @@
     color: var(--lode-blue);
 }
 
-/* Risorse non ulteriormente classificate */
+/* Resources not classified any further */
 .lode-root .external-ref {
     text-decoration: underline dotted;
     text-decoration-thickness: 2px;
@@ -253,7 +253,7 @@
 
 .lode-root .lode-card a.external-ref:hover,
 .lode-root .lode-card a.external-ref:focus-visible {
-    background-size: 6px 2px;          /* hover: stesso passo, più spesso */
+    background-size: 6px 2px;          /* hover: same step, thicker */
 }
 
 /* Header of the artefact: its links are plain links, like the ones of a markdown text */
@@ -264,9 +264,6 @@
     color: var(--lode-blue);
     opacity: 1;
 }
-
-/* Entita definite nell'ontologia vs importate da vocabolari esterni */
-.lode-root .entity-internal { color: var(--lode-blue); }
 
 
 /* ==========================================================================
@@ -280,8 +277,6 @@
     border: none !important;
     padding: 0;
 }
-
-.lode-root .badge-type { font-size: 0.85em; }
 
 /* Superscript label after a link or a literal: the type abbreviation or the language tag. */
 .lode-root .lode-badge {
@@ -297,8 +292,7 @@
 }
 
 /* Concept */
-.lode-root .c,
-.lode-root .text-info-emphasis { color: var(--lode-type-concept) !important; font-size: 0.8em; }
+.lode-root .c { color: var(--lode-type-concept) !important; font-size: 0.8em; }
 
 /* Relation */
 .lode-root .op  { color: var(--lode-type-relation) !important;   font-size: 0.8em !important; }
@@ -336,8 +330,6 @@
     padding: 0 !important;
     font-weight: normal !important;
 }
-
-.lode-root .list-unstyled li { margin-bottom: 4px; }
 
 /* Attributes section: the relations of a card, with the LODE dashed rules */
 .lode-root .lode-attributes {
@@ -409,25 +401,9 @@
    6. BUTTONS
    ========================================================================== */
 
-.lode-root .btn-outline-secondary,
-.lode-root .btn-outline-dark,
-.lode-root .btn-outline-primary {
-    border: 1px solid var(--lode-border) !important;
-    color: var(--lode-blue) !important;
-    background: var(--lode-surface-alt);
-    padding: 2px 8px;
-    font-size: 0.85rem;
-    margin-left: 5px;
-}
-
 .lode-root .btn:hover {
     background: var(--lode-blue) !important;
     color: var(--lode-bg) !important;
-}
-
-.lode-root .mt-3 a.btn {
-    border: none !important;
-    text-decoration: underline;
 }
 
 .lode-root .text-danger { color: var(--lode-alert); }
@@ -461,21 +437,6 @@
    7. TOC INLINE
    ========================================================================== */
 
-.lode-root .toc-card {
-    border: 1px solid var(--lode-blue-dark) !important;
-    border-left: 5px solid var(--lode-blue) !important;
-    background-color: var(--lode-blue-pale) !important;
-}
-
-.lode-root .toc-card .btn-outline-primary {
-    border: none !important;
-    background: transparent !important;
-    color: var(--lode-link) !important;
-    text-decoration: underline;
-    text-decoration-color: var(--lode-link-underline);
-    text-align: left;
-}
-
 /* The table of contents at the top of the page: a numbered list of sections, each with its count. */
 .lode-root .lode-toc-contents { margin-bottom: 3rem; }
 .lode-root .lode-toc-title { margin: 0 0 1rem; font-weight: 700; }
@@ -500,7 +461,7 @@
     color: var(--lode-bg);
 }
 
-/* Ritorno all'indice */
+/* Way back to the table of contents */
 .lode-root .backlink {
     font-size: 10pt !important;
     text-align: right !important;
@@ -510,8 +471,6 @@
     border: 1px dotted var(--lode-blue-dark) !important;
     background-color: var(--lode-blue-pale) !important;
 }
-
-.lode-root .border-primary.border-top-4 { border-top: none !important; }
 
 
 /* ==========================================================================
@@ -535,7 +494,7 @@
 .lode-root .toc-sidebar.closed { width: var(--toc-sidebar-collapsed-w); }
 .lode-root .toc-sidebar.closed .toc-sidebar-inner { display: none; }
 
-/* Logo nella sidebar chiusa */
+/* Logo in the closed sidebar */
 .lode-root .toc-sidebar.closed::before {
     content: "";
     position: absolute;
@@ -937,7 +896,7 @@
 
 .lode-root .prov-body { padding: .5rem; }
 
-/* Tabs: one button per serialization, one visible pane (switched in _scripts.html). */
+/* Tabs: one button per serialization, one visible pane (switched in lode.js). */
 .lode-root .prov-tabs {
     display: flex;
     justify-content: flex-end;
@@ -1022,7 +981,7 @@
 .lode-root .markdown-with-badge { display: inline !important; }
 .lode-root .markdown-with-badge:has(pre) { display: block !important; }
 
-/* I blocchi pre devono restare block anche dentro le card */
+/* Pre blocks must stay blocks inside the cards too */
 .lode-root .markdown-with-badge pre,
 .lode-root .inline-markdown pre {
     display: block !important;
@@ -1036,14 +995,14 @@
     margin-bottom: 0 !important;
 }
 
-/* Rientro liste: i bullet non devono toccare il bordo sinistro */
+/* List indent: the bullets must not touch the left edge */
 .lode-root .render-markdown ul,
 .lode-root .render-markdown ol {
     padding-left: 1.5rem !important;
     margin-bottom: 0.5rem;
 }
 
-/* Se l'ultimo elemento e' una lista, la lista va in linea */
+/* When the last element is a list, the list goes inline */
 .lode-root .markdown-with-badge ul:last-child,
 .lode-root .markdown-with-badge ol:last-child {
     display: inline !important;
@@ -1061,7 +1020,7 @@
     list-style-type: none !important;
 }
 
-/* Ridisegno del bullet per l'elemento reso inline */
+/* The bullet, redrawn for the item made inline */
 .lode-root .markdown-with-badge ul:last-child > li::before {
     content: "\2022";
     padding-right: 10px;
@@ -1122,13 +1081,6 @@
     cursor: not-allowed;
 }
 
-.lode-root .info-icon {
-    cursor: pointer;
-    color: var(--lode-alert);
-    font-size: 1.1rem;
-}
-.lode-root .info-icon:hover { color: var(--lode-blue-dark); }
-
 /* --- Toggle url / file --- */
 .lode-root .toggle-switch {
     position: relative;
@@ -1167,115 +1119,6 @@
 
 .lode-root .toggle-slider.url-mode  { left: 0;   width: 50%; }
 .lode-root .toggle-slider.file-mode { left: 50%; width: 50%; }
-
-/* LODE-style entity card */
-.lode-root .entity-card {
-    border: 1px solid #dee2e6;
-    border-radius: 0.5rem;
-    margin-bottom: 1.5rem;
-    background: #fff;
-}
-
-.lode-root .entity-header {
-    background: #f8f9fa;
-    padding: 1rem 1.25rem;
-    border-bottom: 1px solid #dee2e6;
-    border-radius: 0.5rem 0.5rem 0 0;
-}
-
-.lode-root .entity-label {
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: #0d6efd;
-    margin: 0;
-}
-
-.lode-root .entity-label a {
-    color: inherit;
-    text-decoration: none;
-}
-
-.lode-root .entity-label a:hover {
-    text-decoration: underline;
-}
-
-.lode-root .back-to-toc {
-    font-size: 0.8rem;
-    color: #6c757d;
-}
-
-.lode-root .back-to-toc a {
-    color: #6c757d;
-    text-decoration: none;
-}
-
-.lode-root .back-to-toc a:hover {
-    color: #0d6efd;
-}
-
-.lode-root .entity-uri {
-    font-family: monospace;
-    font-size: 0.85rem;
-    color: #495057;
-    word-break: break-all;
-}
-
-.lode-root .entity-body {
-    padding: 1.25rem;
-}
-
-.lode-root .entity-definition {
-    font-size: 1rem;
-    color: #212529;
-    margin-bottom: 1.25rem;
-    line-height: 1.6;
-}
-
-/* Semantic sections */
-.lode-root .semantic-section {
-    margin-bottom: 0.75rem;
-}
-
-.lode-root .semantic-title {
-    font-weight: 600;
-    color: #495057;
-    margin-right: 0.5rem;
-}
-
-.lode-root .semantic-items {
-    display: inline;
-}
-
-.lode-root .semantic-item {
-    color: #0d6efd;
-    text-decoration: none;
-}
-
-.lode-root .semantic-item:hover {
-    text-decoration: underline;
-}
-
-.lode-root .semantic-item.external {
-    color: #6f42c1;
-}
-
-.lode-root .semantic-item.external::after {
-    content: ' ↗';
-    font-size: 0.75em;
-}
-
-.lode-root .semantic-separator {
-    color: #6c757d;
-    margin: 0 0.25rem;
-}
-
-/* Subscript style for type indicators */
-.lode-root .type-indicator {
-    font-size: 0.7rem;
-    vertical-align: sub;
-    color: #6c757d;
-    margin-left: 0.1rem;
-}
 
 /* Anchor offset */
 .lode-root .anchor-offset {
@@ -1396,7 +1239,7 @@
     .lode-root .lode-namespaces { grid-template-columns: 25% 1fr; }
 }
 
-/* An image inside rendered markdown (the class is set by the sanitizer hook in _scripts.html) */
+/* An image inside rendered markdown (the class is set by the sanitizer hook in lode.js) */
 .lode-root .lode-img {
     max-width: 100%;
     height: auto;

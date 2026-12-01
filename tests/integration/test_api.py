@@ -87,6 +87,8 @@ def test_post_file_embed_is_a_fragment(fabio_ttl):
     assert "lode-embed" in resp.text
     # elements, not class names: the scripts of the page mention those names in their code
     assert "<aside" not in resp.text and "<footer" not in resp.text
+    # no script: a single-page app would never run it; the host calls LODE.init instead
+    assert "<script" not in resp.text
     assert "embed=true" in resp.text            # navigation stays a fragment
     assert "/lode/preview?read_as=owl" in resp.text
     assert re.fullmatch(r"[0-9a-f]{32}", resp.headers["X-LODE-Upload-Id"])
@@ -102,6 +104,7 @@ def test_post_file_without_embed_is_a_whole_page(fabio_ttl):
         )
     # not "<head": the minifier drops that optional tag; the footer is only in the whole page
     assert "site-footer" in resp.text and "lode-embed" not in resp.text
+    assert "lode.js" in resp.text and "LODE.init(document.body)" in resp.text
 
 
 def test_links_base_rejects_script_urls(fabio_ttl):

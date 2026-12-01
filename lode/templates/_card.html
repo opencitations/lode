@@ -105,7 +105,7 @@
         {% if e.provenance %}
         <div class="lode-card-footer">
             {% set prov_id = e.anchor ~ '_prov' %}
-            {# A native <details>: it opens without JS. The tabs are switched by the handler in _scripts.html. #}
+            {# A native <details>: it opens without JS. The tabs are switched by lode.js (LODE.init). #}
             <details class="prov-accordion">
                 <summary class="prov-summary" title="RDF provenance">
                     <span>RDF provenance</span> {{ icon('code') }}

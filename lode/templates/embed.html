@@ -1,7 +1,8 @@
-{# The page as a fragment, to place inside another page: no <html>, <head>, sidebar or footer.
-   Everything it needs is under `.lode-embed`, so a host page keeps its own styles. The host loads
-   the stylesheet (`/static/style.css`) itself: where assets live is its choice, not ours. The
-   content is the same as the page's, see _body.html. #}
+{# The page as a fragment, to place inside another page: no <html>, <head>, sidebar, footer or
+   script. Everything is under `.lode-root`, so a host page keeps its own styles. The host loads
+   style.css, the markdown libraries and lode.js itself, then calls LODE.init on the fragment
+   (docs/api/endpoints.md): a script inside a fragment inserted by a single-page app never runs.
+   The content is the same as the page's, see _body.html. #}
 
 <div class="lode-root lode-embed">
     <div class="lode-page">

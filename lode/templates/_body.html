@@ -25,7 +25,7 @@
                 <p class="resource-subtitle">
                     as defined in
                     <span class="resource-subtitle-ontology">{{ model.label or model.iri or "" }}</span>
-                    <button type="button" class="metadata-accordion-toggle" title="Show/hide ontology metadata" onclick="toggleMetadataAccordion(event)">
+                    <button type="button" class="metadata-accordion-toggle" title="Show/hide ontology metadata">
                         {{ icon('chevron-down') }}
                     </button>
                 </p>
@@ -105,4 +105,8 @@
     <div><a href="{{ model.href }}" class="lode-btn">← Back to full documentation</a></div>
 {% endif %}
 
-{% include '_scripts.html' %}
+{# The reader warnings, as data: lode.js shows them as toasts. tojson escapes quotes, so the
+   JSON is safe inside the single-quoted attribute. #}
+{% if model.warnings %}
+<div id="warning-toasts" class="lode-toasts" data-warnings='{{ model.warnings|tojson }}'></div>
+{% endif %}

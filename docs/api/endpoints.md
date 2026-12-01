@@ -48,14 +48,23 @@ The response carries the token of the stored upload in the `X-LODE-Upload-Id` he
 
 A service that shows the page inside its own pages, and forwards the browser's requests to LODE (a proxy), sets `embed=true` and `links_base` to the route it forwards from:
 
-- `embed=true` returns a fragment, `<div class="lode-root lode-embed">…</div>`, with no `<html>`, `<head>`, sidebar or footer.
+- `embed=true` returns a fragment, `<div class="lode-root lode-embed">…</div>`, with no `<html>`, `<head>`, sidebar, footer or script.
 - Every link of the fragment (resources, exports, other ontologies) points to `links_base`. Both parameters are repeated in each link, so the next page is a fragment behind the same route.
 
 The host page must:
 
-- load the stylesheet, `/static/style.css` of the LODE service. Every rule in it is under `.lode-root`, so it does not change the rest of the host page;
-- insert the fragment into its HTML as it renders the page (server side). Scripts inside a fragment inserted later with `innerHTML` do not run, and without them the comments are not rendered as markdown and the provenance tabs do not switch;
-- allow the scripts of the fragment: inline scripts, and `marked` and `dompurify` from `cdn.jsdelivr.net`.
+- load, once, the stylesheet `/static/style.css` and the script `/static/lode.js` of the LODE service, plus `marked` and `dompurify` (before `lode.js`). Every rule of the stylesheet is under `.lode-root`, so it does not change the rest of the host page, and it holds against a global reset such as Tailwind's preflight;
+- after inserting the fragment into the document, call `LODE.init(element)` on the `.lode-embed` element. It renders the comments as markdown, and wires the provenance tabs and the reader warnings. A second call on the same element does nothing. In a React app: insert the HTML with `dangerouslySetInnerHTML`, then call `LODE.init` in a `useEffect` that depends on that HTML;
+- forward `/static/` and the `links_base` route to LODE, when the browser does not reach LODE directly. In a single-page app the `links_base` route is one of the app's own routes: it reads the query string, asks LODE for that fragment and shows it.
+
+```html
+<link rel="stylesheet" href="/static/style.css">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+<script src="/static/lode.js"></script>
+<!-- … the fragment is inserted into #doc, then: -->
+<script>LODE.init(document.querySelector("#doc .lode-embed"));</script>
+```
 
 The ids of the fragment (`toc`, `namespaces`, the anchors of the entities) must not be used elsewhere in the host page.
 
