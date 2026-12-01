@@ -731,8 +731,16 @@ body.toc-sidebar-closed { margin-left: 5rem; }
     background: var(--lode-blue);
     color: var(--lode-bg);
 }
-.metadata-accordion-toggle i { transition: transform .2s ease; }
-.metadata-accordion[open] .metadata-accordion-toggle i { transform: rotate(180deg); }
+/* Inline SVG icons (see templates/_icons.html): sized by the font size, coloured by the text. */
+.lode-icon { width: 1em; height: 1em; fill: currentColor; vertical-align: -.125em; }
+
+/* TOC sidebar toggle: both chevrons are in the page, show the one that matches the state. */
+.toc-sidebar .toc-icon-expand { display: none; }
+.toc-sidebar.closed .toc-icon-collapse { display: none; }
+.toc-sidebar.closed .toc-icon-expand { display: inline-block; }
+
+.metadata-accordion-toggle .lode-icon { transition: transform .2s ease; }
+.metadata-accordion[open] .metadata-accordion-toggle .lode-icon { transform: rotate(180deg); }
 
 
 /* ==========================================================================
@@ -758,8 +766,8 @@ body.toc-sidebar-closed { margin-left: 5rem; }
 /* Via la freccia di default di Bootstrap */
 .prov-accordion .accordion-button::after { display: none; }
 
-.prov-accordion .accordion-button i { transition: transform 0.2s ease; }
-.prov-accordion .accordion-button:not(.collapsed) i { transform: rotate(90deg); }
+.prov-accordion .accordion-button .lode-icon { transition: transform 0.2s ease; }
+.prov-accordion .accordion-button:not(.collapsed) .lode-icon { transform: rotate(90deg); }
 
 
 /* ==========================================================================

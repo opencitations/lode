@@ -2,6 +2,8 @@
    `sidebar` is the side panel, `contents` the table of contents at the top of the page.
    An entity without an `href` (not published anywhere) is shown as plain text. #}
 
+{% from '_icons.html' import icon %}
+
 {% macro _entry(item) %}
     {% if item.href %}<a href="{{ item.href }}" title="{{ item.iri }}">{{ item.label }}</a>{% else %}{{ item.label }}{% endif %}
 {% endmacro %}
@@ -11,7 +13,8 @@
 <aside id="toc-sidebar" class="toc-sidebar open" aria-label="Table of Contents">
     <button type="button" class="toc-sidebar-toggle" aria-controls="toc-sidebar" aria-expanded="true"
             title="Toggle Table of Contents">
-        <i class="bi bi-chevron-left toc-sidebar-toggle-icon"></i>
+        {# both chevrons are present: the CSS shows the one that matches the open/closed state #}
+        {{ icon('chevron-left', 'toc-icon-collapse') }}{{ icon('chevron-right', 'toc-icon-expand') }}
     </button>
 
     <div class="toc-sidebar-inner">
@@ -44,15 +47,11 @@
     const sidebar = document.getElementById('toc-sidebar');
     if (!sidebar) return;
     const toggle = sidebar.querySelector('.toc-sidebar-toggle');
-    const icon = sidebar.querySelector('.toc-sidebar-toggle-icon');
 
     function apply(open) {
         sidebar.classList.toggle('open', open);
         sidebar.classList.toggle('closed', !open);
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        icon.className = open
-            ? 'bi bi-chevron-left toc-sidebar-toggle-icon'
-            : 'bi bi-chevron-right toc-sidebar-toggle-icon';
         document.body.classList.toggle('toc-sidebar-open', open);
         document.body.classList.toggle('toc-sidebar-closed', !open);
     }

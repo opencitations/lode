@@ -1,6 +1,7 @@
 {# The metadata of the documented artefact, from `model` (docs/usage/viewer_contract.md). A format replaces this file to show them differently. #}
 
 {% from '_value.html' import value with context %}
+{% from '_icons.html' import icon %}
 
 {% macro metadata_block(model) %}
 <section class="metadata-block">
@@ -23,8 +24,8 @@
         {% if model.iri %}
         <dt class="text-capitalize fs-7 fw-bold">Other visualisation</dt>
         <dd class="ms-5">
-            <a href="https://service.tib.eu/webvowl/#iri={{ model.iri }}" class="btn btn-sm btn-outline-dark me-2" target="_blank"><i class="bi bi-share"></i> WebVOWL</a>
-            <a href="{{ model.iri }}" target="_blank" class="btn btn-sm btn-outline-dark"><i class="bi bi-file-code"></i> Source</a>
+            <a href="https://service.tib.eu/webvowl/#iri={{ model.iri }}" class="btn btn-sm btn-outline-dark me-2" target="_blank">{{ icon('share') }} WebVOWL</a>
+            <a href="{{ model.iri }}" target="_blank" class="btn btn-sm btn-outline-dark">{{ icon('file-code') }} Source</a>
         </dd>
         {% endif %}
     </dl>
