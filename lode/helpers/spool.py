@@ -2,14 +2,15 @@
 """Disk cache (spool) for uploaded files and fetched URLs.
 
 Lifecycle:
-- Entries expire after TTL seconds (default 4 h).
-- Total size is capped at MAX_BYTES (default 1 GB).
+- Entries expire after TTL seconds (LODE_SPOOL_TTL, default 4 h).
+- Total size is capped at MAX_BYTES (LODE_SPOOL_MAX_BYTES, default 1 GB).
 - Location is controlled by LODE_SPOOL_DIR; defaults to the system
   temp directory so it works out of the box after pip install without
   needing write access to the package directory.
 
 No dependency on FastAPI or any HTTP layer.
 """
+import logging
 import os
 import tempfile
 import time
@@ -17,13 +18,35 @@ from uuid import uuid4
 
 from lode.exceptions import ArtefactValidationError
 
+logger = logging.getLogger(__name__)
+
+
+def _env_int(name: str, default: int) -> int:
+    """Read a positive integer from the environment, or return the default.
+
+    A malformed or non-positive value must not crash the service at import
+    time (the container would loop on restart), so it is logged and ignored.
+    """
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        value = 0
+    if value <= 0:
+        logger.warning("Ignoring invalid %s=%r, using %d", name, raw, default)
+        return default
+    return value
+
+
 SPOOL_DIR: str = os.path.realpath(
     os.getenv("LODE_SPOOL_DIR", os.path.join(tempfile.gettempdir(), "lode-spool"))
 )
 os.makedirs(SPOOL_DIR, exist_ok=True)
 
-TTL       = 4 * 60 * 60   # seconds before an entry is considered stale
-MAX_BYTES = 1024 ** 3      # 1 GB total budget
+TTL       = _env_int("LODE_SPOOL_TTL", 4 * 60 * 60)        # seconds before an entry is stale
+MAX_BYTES = _env_int("LODE_SPOOL_MAX_BYTES", 1024 ** 3)    # total budget, 1 GB by default
 
 
 def get_path(token: str) -> str:

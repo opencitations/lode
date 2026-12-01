@@ -23,6 +23,13 @@ RUN useradd --create-home --uid 10001 appuser
 WORKDIR /website
 RUN chown appuser:appuser /website
 
+# Uploads live here. A volume keeps them across container recreation; the
+# directory is created and owned by appuser here so a fresh named volume
+# inherits the right permissions.
+ENV LODE_SPOOL_DIR=/spool
+RUN mkdir /spool && chown appuser:appuser /spool
+VOLUME /spool
+
 # Drop privileges before building and running: the venv and the runtime spool
 # directory end up owned by appuser, so no root is needed at any point.
 USER appuser
