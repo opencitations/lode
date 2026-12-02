@@ -10,10 +10,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LODE embed demo</title>
     <!-- the host's framework: Tailwind, with its preflight reset on every element -->
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js"
+            integrity="sha384-t+qLIxS5zM/KF99/doWY+dxTsavdvgayaZt8A9ntLsUjEkiXzYl5M3Ij8zVFPL9j"
+            crossorigin="anonymous"></script>
     <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+    <!-- the same pinned libraries as _scripts.html -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"
+            integrity="sha384-948ahk4ZmxYVYOc+rxN1H2gM1EJ2Duhp7uHtZ4WSLkV4Vtx5MUqnV+l7u9B+jFv+"
+            crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"
+            integrity="sha384-DOUwTXbuiiQxlONuue5N42674XXDfjIJ/LTPtJMZ2ZV1Ir4NRQ3OnM/yM505YQAc"
+            crossorigin="anonymous"></script>
     <script src="{{ url_for('static', path='lode.js') }}"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">

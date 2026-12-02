@@ -1,7 +1,13 @@
 {# The scripts of a LODE page: the markdown libraries, then lode.js, then init on the page body.
    Only page.html includes this file. A fragment (embed.html) carries no script: its host
-   loads the same three files and calls LODE.init on the fragment (docs/api/endpoints.md). #}
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+   loads the same three files and calls LODE.init on the fragment (docs/usage/embedding.md).
+   The libraries are pinned and checked with `integrity`: the browser refuses a file from the
+   CDN that is not the one hashed here. To update one, change the version and its hash together. #}
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"
+        integrity="sha384-948ahk4ZmxYVYOc+rxN1H2gM1EJ2Duhp7uHtZ4WSLkV4Vtx5MUqnV+l7u9B+jFv+"
+        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"
+        integrity="sha384-DOUwTXbuiiQxlONuue5N42674XXDfjIJ/LTPtJMZ2ZV1Ir4NRQ3OnM/yM505YQAc"
+        crossorigin="anonymous"></script>
 <script src="{{ url_for('static', path='lode.js') }}"></script>
 <script>LODE.init(document.body);</script>
