@@ -90,10 +90,17 @@ the comments of the entities as markdown, before `lode.js`:
 
 ```html
 <link rel="stylesheet" href="/static/style.css">
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"
+        integrity="sha384-948ahk4ZmxYVYOc+rxN1H2gM1EJ2Duhp7uHtZ4WSLkV4Vtx5MUqnV+l7u9B+jFv+"
+        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"
+        integrity="sha384-DOUwTXbuiiQxlONuue5N42674XXDfjIJ/LTPtJMZ2ZV1Ir4NRQ3OnM/yM505YQAc"
+        crossorigin="anonymous"></script>
 <script src="/static/lode.js"></script>
 ```
+
+These are the versions LODE uses itself (`lode/templates/_scripts.html`); `integrity` makes the
+browser refuse a file from the CDN that is not the expected one.
 
 After the fragment is in the document, the host calls `LODE.init` on it. That renders the
 markdown and wires the provenance tabs and the reader warnings; without it the fragment is
@@ -177,6 +184,28 @@ A host with a fixed header sets its height, so the sticky sidebar stops below it
 ```css
 .lode-embed { --lode-sticky-top: 64px; }
 ```
+
+## Security
+
+The route of the host forwards requests to LODE, so what it lets through is what the readers
+of the host can ask LODE. A host keeps it narrow:
+
+- **Forward a closed list of parameters.** Set `embed=true` and `links_base` on the host's side,
+  instead of taking them from the request, and pass on only the parameters the host needs
+  (`read_as`, `upload_id`, `resource`, `lang`, `format`, …). Drop `url` unless the readers must be
+  able to document any public URL: with it, anyone who reaches the route can make LODE fetch
+  and read any URL. LODE refuses private and local addresses itself.
+- **Check the reader before forwarding.** An `upload_id` works for anyone who has it, for
+  `LODE_SPOOL_TTL` seconds: it is in the links of the page, so it ends up in browser
+  histories and logs. When the documented artefacts are not public, the host forwards only the
+  tokens it created, to the readers allowed to see them, and LODE is not reachable from the
+  Internet: otherwise `…/extract?upload_id=<token>` (or `/build`, the whole site as a ZIP)
+  opened directly on LODE skips the host's checks.
+- **Never take the address of LODE from the request.** The host inserts the HTML that LODE
+  returns into its own page, where it runs with the reader's session. The address of LODE
+  comes from the host's configuration only (for instance `LODE_URL=http://lode:8080`): a
+  route that took it from a parameter could be pointed at another server, whose HTML would then
+  run inside the host.
 
 ## Things to keep in mind
 
