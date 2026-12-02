@@ -107,25 +107,6 @@ def test_post_file_without_embed_is_a_whole_page(fabio_ttl):
     assert "lode.js" in resp.text and "LODE.init(document.body)" in resp.text
 
 
-def test_embed_demo_shows_a_fragment_inside_a_host_page(fabio_ttl):
-    """The demo wraps the fragment in a host page, wires it with LODE.init, links back to itself."""
-    with open(fabio_ttl, "rb") as f:
-        token = client.post("/extract", data={"read_as": "owl"},
-                            files={"file": ("fabio.ttl", f, "text/turtle")}).headers["X-LODE-Upload-Id"]
-    resp = client.get("/embed/demo", params={"read_as": "owl", "upload_id": token})
-    assert resp.status_code == 200
-    assert "lode-embed" in resp.text and "LODE.init(" in resp.text
-    assert "/embed/demo?read_as=owl" in resp.text
-
-
-def test_embed_demo_sends_exports_to_extract():
-    """An export link of the demo is not a page: it is redirected to /extract, same query."""
-    resp = client.get("/embed/demo", params={"read_as": "owl", "upload_id": "0" * 32, "format": "ttl"},
-                      follow_redirects=False)
-    assert resp.status_code == 307
-    assert resp.headers["location"].startswith("/extract?") and "format=ttl" in resp.headers["location"]
-
-
 def test_embed_error_is_a_fragment():
     """An invalid upload in embed mode: a 400 fragment, never a whole page that brings Bootstrap."""
     resp = client.post("/extract", data={"read_as": "owl", "embed": "true"},
@@ -145,12 +126,11 @@ def test_error_page_and_embedded_error_share_their_content():
     assert "bootstrap" not in page.text.lower()
 
 
-def test_embed_demo_error_stays_inside_the_host_page():
-    """An error in the demo is shown inside the host page, as a host would show it."""
-    resp = client.get("/embed/demo", params={"read_as": "owl", "upload_id": "0" * 32})
+def test_embed_expired_upload_is_an_error_fragment():
+    """An expired token in embed mode: the 400 error fragment, which the host shows in place."""
+    resp = client.get("/extract", params={"read_as": "owl", "upload_id": "0" * 32, "embed": "true"})
     assert resp.status_code == 400
-    assert "embed demo" in resp.text and "lode-error" in resp.text and "Upload expired" in resp.text
-    assert "bootstrap@" not in resp.text
+    assert "lode-embed" in resp.text and "Upload expired" in resp.text
 
 
 def test_links_base_rejects_script_urls(fabio_ttl):

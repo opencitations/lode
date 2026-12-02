@@ -1,34 +1,36 @@
-{# The page of GET /embed/demo: a host page that is not LODE's, styled with Tailwind from its CDN
-   (the framework of a host such as Lumis, global reset included), and a LODE fragment inside
-   it, wired the way a host does it (docs/usage/embedding.md): the stylesheet, the markdown
-   libraries and lode.js in the head, LODE.init once the fragment is in the page. `fragment`
-   is the HTML that /extract?embed=true returns. #}
 <!DOCTYPE html>
+<!-- The page of the example host (embed_host.py): a site that is not LODE's, styled with
+     Tailwind (the framework of a host such as Lumis, global reset included), with a LODE
+     fragment in its main card. The host replaces the LODE-FRAGMENT comment with the fragment,
+     then LODE.init wires it. See docs/usage/embedding.md. -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LODE embed demo</title>
-    <!-- the host's framework: Tailwind, with its preflight reset on every element -->
+    <title>Example host - LODE embed</title>
+
+    <!-- the host's own framework -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js"
             integrity="sha384-t+qLIxS5zM/KF99/doWY+dxTsavdvgayaZt8A9ntLsUjEkiXzYl5M3Ij8zVFPL9j"
             crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
-    <!-- the same pinned libraries as _scripts.html -->
+
+    <!-- what LODE needs: its stylesheet and script (forwarded by the host from LODE's /static/),
+         and the markdown libraries, pinned as in LODE's own pages -->
+    <link rel="stylesheet" href="/static/style.css">
     <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"
             integrity="sha384-948ahk4ZmxYVYOc+rxN1H2gM1EJ2Duhp7uHtZ4WSLkV4Vtx5MUqnV+l7u9B+jFv+"
             crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"
             integrity="sha384-DOUwTXbuiiQxlONuue5N42674XXDfjIJ/LTPtJMZ2ZV1Ir4NRQ3OnM/yM505YQAc"
             crossorigin="anonymous"></script>
-    <script src="{{ url_for('static', path='lode.js') }}"></script>
+    <script src="/static/lode.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
     <header class="border-b border-slate-200 bg-white">
         <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-            <span class="text-lg font-semibold tracking-tight">
-                Host site <span class="font-normal text-slate-400">· embed demo</span>
-            </span>
+            <a href="/" class="text-lg font-semibold tracking-tight">
+                Example host <span class="font-normal text-slate-400">· LODE embed</span>
+            </a>
             <span class="hidden gap-6 text-sm text-slate-500 sm:flex">
                 <span>Artefacts</span><span>Quality checks</span><span>Documentation</span>
             </span>
@@ -37,15 +39,14 @@
 
     <main class="mx-auto max-w-7xl space-y-6 px-6 py-8">
         <p class="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm leading-relaxed text-sky-900">
-            This page is not LODE: it stands for a site that shows LODE documentation inside its own
-            pages, built with Tailwind. The card below holds the fragment returned by
-            <code class="rounded bg-sky-100 px-1">/extract?embed=true</code>, placed here by the host,
-            which then calls <code class="rounded bg-sky-100 px-1">LODE.init</code> on it.
-            Its links come back to this demo.
+            This page is not LODE: it stands for a site that shows LODE documentation inside its
+            own pages. The card below holds the fragment of
+            <code class="rounded bg-sky-100 px-1">/extract?embed=true</code>, asked for by the
+            host's server and wired with <code class="rounded bg-sky-100 px-1">LODE.init</code>.
         </p>
 
         <section id="doc" class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            {{ fragment|safe }}
+            <!--LODE-FRAGMENT-->
         </section>
     </main>
 

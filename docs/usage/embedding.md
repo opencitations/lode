@@ -27,36 +27,31 @@ so the rest of the host page keeps its own look.
 
 ## See it working
 
-LODE serves a demo of the whole thing at `/embed/demo`: a page that plays the host, with its
-own styles, and a LODE fragment inside it. The links of the fragment come back to the demo,
-so it can be navigated like a real integration.
+The folder `docs/examples/` of the repository holds a complete host, to run next to LODE:
+`embed_host.py`, a small server written with the Python standard library, and
+`embed_host.html`, its page, styled with Tailwind as a real site would be. The server does
+every step of this guide: it asks LODE for the fragment, puts it in the page, and forwards
+the links of the fragment and LODE's `/static/` to LODE, so it can be navigated like a real
+integration.
 
-```text
-http://localhost:8000/embed/demo?read_as=owl&url=https://w3id.org/spar/cito
-```
-
-Use port `8080` with Docker. The demo takes the same parameters as
-[`GET /extract`](../api/endpoints.md#get-extract), `upload_id` included.
-
-To see a file of your own, upload it first: the response header `X-LODE-Upload-Id` carries
-its token, and the demo takes the token instead of the URL.
+With LODE running on port `8000` (`8080` with Docker: add `--lode http://localhost:8080`),
+from the root of the repository:
 
 ```bash
-token=$(curl -s -D - -o /dev/null -F read_as=owl -F file=@my-ontology.ttl \
-        http://localhost:8000/extract | grep -i x-lode-upload-id | tr -d '\r' | cut -d' ' -f2)
-echo "http://localhost:8000/embed/demo?read_as=owl&upload_id=$token"
+# a file of your own: it is uploaded to LODE first
+python docs/examples/embed_host.py --file my-ontology.ttl
+
+# or an ontology on the web
+python docs/examples/embed_host.py --url https://w3id.org/spar/cito
 ```
 
-In Windows PowerShell (`curl.exe`, since `curl` there is another command):
+Then open `http://localhost:9090` (`--port` changes it). `--read-as skos` reads the file as a
+SKOS vocabulary. The page of the host is this one: LODE's fragment takes the place of the
+`LODE-FRAGMENT` comment.
 
-```powershell
-$token = ((curl.exe -s -D - -o NUL -F read_as=owl -F file=@my-ontology.ttl http://localhost:8000/extract |
-          Select-String 'X-LODE-Upload-Id:\s*(\w+)').Matches[0].Groups[1].Value)
-start "http://localhost:8000/embed/demo?read_as=owl&upload_id=$token"
+```{literalinclude} ../examples/embed_host.html
+:language: html
 ```
-
-The token lasts `LODE_SPOOL_TTL` seconds (4 hours by default); after that the demo answers
-"Upload expired" and the file must be uploaded again.
 
 ## 1. Ask for a fragment
 

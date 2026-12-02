@@ -8,7 +8,6 @@ Endpoints:
     POST /extract        same, from an uploaded file
     GET  /build          static documentation site, as a ZIP archive
     POST /build          same, from an uploaded file
-    GET  /embed/demo     the embed mode at work: a fragment inside a host page
 """
 
 # ==========================================================================
@@ -25,7 +24,7 @@ import traceback
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.background import BackgroundTask
@@ -355,7 +354,7 @@ def _error_response(request: Request, exc: Exception, status: int) -> HTMLRespon
     puts the response inside its own page: a whole error page would bring its stylesheets into
     the host. The routes record the mode in request.state as soon as they start; a request
     stopped before a route (the upload size check) is in embed mode when its query says so.
-    The demo puts the fragment back into its host page. The status code stays the error's.
+    The status code stays the error's.
     """
     error = _error_payload(exc)
     embed = (getattr(request.state, "embed", False)
@@ -363,9 +362,6 @@ def _error_response(request: Request, exc: Exception, status: int) -> HTMLRespon
     if not embed:
         return templates.TemplateResponse(request, "error.html", {"error": error}, status_code=status)
     fragment = templates.get_template("error_embed.html").render(error=error, embed=True)
-    if getattr(request.state, "embed_demo", False):
-        return templates.TemplateResponse(request, "embed_demo.html", {"fragment": fragment},
-                                          status_code=status)
     return HTMLResponse(fragment, status_code=status)
 
 
@@ -564,48 +560,6 @@ async def build_post(
         imported=imported, closure=closure, partial_import=partial_import, warnings=warnings,
     )
     return await run_in_threadpool(_zip_response, artefact, slugify(file.filename), lang)
-
-
-# ==========================================================================
-# 13b. ROUTES — /embed/demo
-# ==========================================================================
-_DEMO_ROUTE = "/embed/demo"
-
-
-@app.get(_DEMO_ROUTE, response_class=HTMLResponse, tags=["extract"],
-         summary="Demo: an artefact embedded in a host page")
-def embed_demo(
-    request: Request,
-    read_as: str = Query(description="Artefact type: the name of a registered format, e.g. 'owl' or 'skos'"),
-    url: Optional[str] = Query(None, description="Public http(s) URL of the artefact"),
-    upload_id: Optional[str] = Query(None, description="Token of a previously uploaded file"),
-    resource: Optional[str] = Query(None, description="IRI of a single resource; omit for the whole ontology"),
-    lang: Optional[str] = Query(None, description="Language tag for labels, e.g. 'en', 'it'"),
-    imported: Optional[bool] = Query(None, description="Also load owl:imports (depth 1)"),
-    closure: Optional[bool] = Query(None, description="Load the full owl:imports closure"),
-    partial_import: Optional[bool] = Query(None, description="Additionally load only explicitly mentioned entities from other ontologies"),
-    format: Optional[str] = Query(None, description="Serialization asked by an export link: the request goes on to /extract"),
-):
-    """Show the embed mode at work: a page that is not LODE's, with a LODE fragment inside.
-
-    The route plays the host that a site such as Lumis is: it renders the fragment with
-    links_base pointing back here, so the demo can be navigated without a separate proxy,
-    and it loads the assets and calls LODE.init the way a host does. An export link is not
-    a page, so it is redirected to /extract with the same query. Sync on purpose: reading
-    the artefact blocks, and FastAPI runs sync endpoints in the threadpool.
-    """
-    if format:
-        return RedirectResponse(f"/extract?{request.url.query}")
-    # read by _error_response: an error is shown inside the host page, as a host would show it
-    request.state.embed = True
-    request.state.embed_demo = True
-    artefact = _resolve_artefact(read_as, url, upload_id, imported, closure, partial_import, False)
-    fragment = _render_view(request, artefact, resource=resource, lang=lang,
-                            source_url=url, upload_id=upload_id, read_as=read_as,
-                            imported=imported, closure=closure, partial_import=partial_import,
-                            links_base=_DEMO_ROUTE, embed=True)
-    return templates.TemplateResponse(request, "embed_demo.html",
-                                      {"fragment": fragment.body.decode("utf-8")})
 
 
 # ==========================================================================

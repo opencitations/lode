@@ -44,10 +44,6 @@ Same as `GET /extract` but accepts a file upload (`multipart/form-data`).
 
 The response carries the token of the stored upload in the `X-LODE-Upload-Id` header. Pass it as `upload_id` to `GET /extract` and `GET /build` to reuse the upload without sending the file again. Uploads are kept on disk for `LODE_SPOOL_TTL` seconds (default 4 hours).
 
-## GET /embed/demo
-
-The embed mode at work: a page that plays a host site, with its own styles, and the fragment of `GET /extract?embed=true` inside it. Its links come back to `/embed/demo`, so the demo can be navigated; an export link is redirected to `/extract`. Same parameters as `GET /extract` minus `warnings`, `cache`, `links_base` and `embed`. See [Embedding in another site](../usage/embedding.md).
-
 ## GET /build
 
 Generate a static documentation site as a ZIP archive. Same parameters as `GET /extract` minus `resource` and `format`.
