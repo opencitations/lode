@@ -41,55 +41,7 @@
         </nav>
     </div>
 </aside>
-
-<script>
-(function () {
-    const sidebar = document.getElementById('toc-sidebar');
-    if (!sidebar) return;
-    const toggle = sidebar.querySelector('.toc-sidebar-toggle');
-
-    function apply(open) {
-        sidebar.classList.toggle('open', open);
-        sidebar.classList.toggle('closed', !open);
-        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        document.body.classList.toggle('toc-sidebar-open', open);
-        document.body.classList.toggle('toc-sidebar-closed', !open);
-    }
-
-    // Default: open. Persist user choice across pages.
-    const stored = localStorage.getItem('lode.tocSidebar');
-    apply(stored === null ? true : stored === 'open');
-
-    toggle.addEventListener('click', function () {
-        const willOpen = !sidebar.classList.contains('open');
-        apply(willOpen);
-        localStorage.setItem('lode.tocSidebar', willOpen ? 'open' : 'closed');
-    });
-
-    // Highlight currently-visible section/entity while scrolling.
-    const links = sidebar.querySelectorAll('a[href^="#"]');
-    const byId = new Map();
-    links.forEach(a => byId.set(a.getAttribute('href').slice(1), a));
-
-    const targets = [];
-    byId.forEach((_, id) => {
-        const el = document.getElementById(id);
-        if (el) targets.push(el);
-    });
-
-    if ('IntersectionObserver' in window && targets.length) {
-        const io = new IntersectionObserver(entries => {
-            entries.forEach(e => {
-                const a = byId.get(e.target.id);
-                if (!a) return;
-                if (e.isIntersecting) a.classList.add('active');
-                else a.classList.remove('active');
-            });
-        }, { rootMargin: '-30% 0px -60% 0px', threshold: 0 });
-        targets.forEach(t => io.observe(t));
-    }
-})();
-</script>
+{# Its behaviour (open/close, the entry in view) is in lode.js, wired by LODE.init. #}
 {% endif %}
 {% endmacro %}
 

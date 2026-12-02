@@ -111,6 +111,120 @@
         }
     }
 
+    var SIDEBAR_KEY = "lode.tocSidebar";
+
+    /** Read the remembered state of the sidebar; storage may be blocked (privacy settings). */
+    function readSidebarState() {
+        try { return window.localStorage.getItem(SIDEBAR_KEY); } catch (e) { return null; }
+    }
+
+    /** Remember the state of the sidebar across pages, when storage is allowed. */
+    function storeSidebarState(value) {
+        try { window.localStorage.setItem(SIDEBAR_KEY, value); } catch (e) { /* not remembered */ }
+    }
+
+    /** The element with this id inside root (ids come from IRIs, so they are escaped). */
+    function byId(root, id) {
+        return id ? root.querySelector('[id="' + CSS.escape(id) + '"]') : null;
+    }
+
+    /**
+     * The side table of contents: open and close, and the entry of the section in view.
+     *
+     * The layout follows the sidebar through classes on root (toc-sidebar-open/closed): the
+     * body of a LODE page, the fragment itself when embedded, never the body of a host page.
+     */
+    function wireSidebar(root) {
+        var sidebar = root.querySelector(".toc-sidebar");
+        if (!sidebar) return;
+        var toggle = sidebar.querySelector(".toc-sidebar-toggle");
+
+        function apply(open) {
+            sidebar.classList.toggle("open", open);
+            sidebar.classList.toggle("closed", !open);
+            if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            root.classList.toggle("toc-sidebar-open", open);
+            root.classList.toggle("toc-sidebar-closed", !open);
+        }
+
+        if (toggle) {
+            apply(readSidebarState() !== "closed");   // open unless the reader closed it
+            toggle.addEventListener("click", function () {
+                var willOpen = !sidebar.classList.contains("open");
+                apply(willOpen);
+                storeSidebarState(willOpen ? "open" : "closed");
+            });
+        } else {
+            apply(true);   // a sidebar with no toggle stays open
+        }
+
+        if (sidebar.hasAttribute("data-single-card")) wireSingleCard(root, sidebar);
+
+        // Mark the entry of the section or entity that is in view while scrolling.
+        var links = new Map();
+        sidebar.querySelectorAll('a[href^="#"]').forEach(function (a) {
+            links.set(a.getAttribute("href").slice(1), a);
+        });
+        var targets = [];
+        links.forEach(function (_, id) {
+            var el = byId(root, id);
+            if (el) targets.push(el);
+        });
+        if ("IntersectionObserver" in window && targets.length) {
+            var io = new IntersectionObserver(function (entries) {
+                if (root.classList.contains("card-view")) return;   // one card shown: its entry stays marked
+                entries.forEach(function (e) {
+                    var a = links.get(e.target.id);
+                    if (a) a.classList.toggle("active", e.isIntersecting);
+                });
+            }, { rootMargin: "-30% 0px -60% 0px", threshold: 0 });
+            targets.forEach(function (t) { io.observe(t); });
+        }
+    }
+
+    /**
+     * A click on an entity of the sidebar shows its card alone (SKOS). The card and its
+     * ancestors up to root are marked, so the style can hide what is beside them; nothing is
+     * cloned, so the buttons of the card keep working. The URL hash decides, so a link and
+     * Back work too.
+     */
+    function wireSingleCard(root, sidebar) {
+        root.classList.add("toc-sidebar-wide");
+
+        function clearCard() {
+            root.querySelectorAll(".card-path, .card-selected").forEach(function (el) {
+                el.classList.remove("card-path", "card-selected");
+            });
+            root.classList.remove("card-view");
+        }
+
+        function showCard(card) {
+            clearCard();
+            card.classList.add("card-selected");
+            for (var p = card.parentElement; p && p !== root; p = p.parentElement) p.classList.add("card-path");
+            root.classList.add("card-view");
+            root.scrollIntoView({ block: "start" });
+        }
+
+        function route() {
+            var id;
+            try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { id = ""; }
+            var target = byId(root, id);
+            if (target && target.matches(".lode-card.anchor-offset")) {
+                showCard(target);
+            } else {
+                clearCard();
+                if (target) target.scrollIntoView();
+            }
+            sidebar.querySelectorAll("a.active").forEach(function (a) { a.classList.remove("active"); });
+            var current = id ? sidebar.querySelector('a[href="#' + CSS.escape(id) + '"]') : null;
+            if (current && root.classList.contains("card-view")) current.classList.add("active");
+        }
+
+        window.addEventListener("hashchange", route);
+        route();
+    }
+
     /** The floating search of the page (absent from a fragment): find cards by their label. */
     function wireSearch(root) {
         var wrap = root.querySelector("#toc-float-search");
@@ -205,6 +319,7 @@
         renderMarkdown(root);
         wireClicks(root);
         showWarnings(root);
+        wireSidebar(root);
         wireSearch(root);
     }
 

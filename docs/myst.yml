@@ -13,6 +13,7 @@ project:
         - file: usage/python_library.md
           title: Python library
         - file: usage/docker.md
+        - file: usage/embedding.md
     - title: API reference
       children:
         - file: api/endpoints.md

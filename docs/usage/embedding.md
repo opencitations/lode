@@ -1,0 +1,155 @@
+# Embedding in another site
+
+:::{note} Beta version
+LODE 2 is under development and in beta: anything described in this documentation may change.
+:::
+
+A site can show LODE documentation inside its own pages, with its own header, menus and
+layout around it. LODE gives it the documentation as an HTML **fragment**: no `<html>`,
+`<head>`, sidebar, footer or script, only the content, under one element:
+
+```html
+<div class="lode-root lode-embed">
+  <div class="lode-page">… title, metadata, export buttons, table of contents, cards …</div>
+</div>
+```
+
+The site (the **host**) asks LODE for the fragment from its server, puts it in its page, and
+loads one stylesheet and one script. Every style of the fragment is scoped to `.lode-root`,
+so the rest of the host page keeps its own look.
+
+## See it working
+
+LODE serves a demo of the whole thing at `/embed/demo`: a page that plays the host, with its
+own styles, and a LODE fragment inside it. The links of the fragment come back to the demo,
+so it can be navigated like a real integration.
+
+```text
+http://localhost:8000/embed/demo?read_as=owl&url=https://w3id.org/spar/cito
+```
+
+Use port `8080` with Docker. The demo takes the same parameters as
+[`GET /extract`](../api/endpoints.md#get-extract), `upload_id` included.
+
+## 1. Ask for a fragment
+
+Add `embed=true` to [`/extract`](../api/endpoints.md#get-extract), together with
+`links_base` (see [step 3](#3-route-the-links)):
+
+```bash
+# from a URL
+curl "http://localhost:8000/extract?read_as=owl&url=https://w3id.org/spar/cito&embed=true&links_base=/docs/view"
+
+# from a file: the response header X-LODE-Upload-Id carries the token of the upload
+curl -i -F read_as=owl -F embed=true -F links_base=/docs/view \
+     -F file=@cito.ttl http://localhost:8000/extract
+```
+
+The token of an upload is reused instead of the file, for the other pages of the same
+artefact and for the static site:
+
+```bash
+curl "http://localhost:8000/extract?read_as=owl&upload_id=<token>&embed=true&links_base=/docs/view"
+curl -o site.zip "http://localhost:8000/build?read_as=owl&upload_id=<token>"
+```
+
+An upload is kept for `LODE_SPOOL_TTL` seconds (4 hours by default, see [Docker](docker.md)):
+after that, the token answers "Upload expired" and the file must be sent again.
+
+## 2. Put it in the page
+
+The host page loads, once, LODE's stylesheet and script, and the two libraries that render
+the comments of the entities as markdown, before `lode.js`:
+
+```html
+<link rel="stylesheet" href="/static/style.css">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+<script src="/static/lode.js"></script>
+```
+
+After the fragment is in the document, the host calls `LODE.init` on it. That renders the
+markdown and wires the provenance tabs and the reader warnings; without it the fragment is
+readable but the comments stay plain text. A second call on the same element does nothing.
+
+```html
+<div id="doc"><!-- the fragment --></div>
+<script>LODE.init(document.querySelector("#doc .lode-embed"));</script>
+```
+
+The fragment carries no script on purpose: a single-page app inserts HTML after the page has
+loaded, and a `<script>` inserted that way never runs. In React:
+
+```jsx
+import { useEffect, useRef } from "react";
+
+function LodeDocumentation({ html }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const root = ref.current?.querySelector(".lode-embed");
+    if (root) window.LODE.init(root);
+  }, [html]);
+  return <div ref={ref} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+```
+
+Insert only HTML that comes from your LODE service: the fragment escapes every value of the
+artefact, and the markdown is sanitized with DOMPurify when `LODE.init` renders it.
+
+## 3. Route the links
+
+The links of the fragment (another resource, an export, another ontology) point to
+`links_base` instead of `/extract`, and repeat `links_base` and `embed=true`, so every page
+reached from a link is again a fragment for the same route:
+
+```text
+/docs/view?read_as=owl&upload_id=…&embed=true&links_base=%2Fdocs%2Fview&resource=…
+```
+
+The host serves that route by sending the same query string to LODE's `/extract` and
+showing the fragment it gets back. In a server-rendered site the route is a proxy; in a
+single-page app it is one of the app's routes, which reads the query string, asks the app's
+backend for the fragment (the backend calls LODE), and shows it. Export links
+(`format=ttl`, `format=rdf`, …) return the serialization itself, not a fragment.
+
+When the browser does not reach LODE directly, the host forwards `/static/` to LODE too, for
+`style.css` and `lode.js`.
+
+`links_base` must be a site-relative path: it starts with `/`, and it has no spaces, `?`, `#`
+or backslashes. Absolute URLs (`https://…`), `javascript:` and protocol-relative values
+(`//host`) are refused with an error page (HTTP 400). The value is written into every link of
+the page: accepting a URL would let anyone craft a LODE link whose page sends readers to
+another site.
+
+## Styling
+
+Every rule of `style.css` is under `.lode-root`, the reset included, so:
+
+- the fragment does not change anything outside itself;
+- a global reset of the host, such as Tailwind's preflight, does not take away the numbered
+  lists, the inline icons, the link colours or the heading sizes of the fragment.
+
+The colours of LODE are CSS variables on `.lode-root`. A host changes them in its own
+stylesheet, without touching LODE:
+
+```css
+.lode-embed {
+  --lode-blue: #1d4ed8;        /* links, buttons, borders of the cards */
+  --lode-blue-dark: #1e3a8a;   /* card borders, hover */
+  --lode-heading: #111827;     /* h1, h2, h3 */
+  --lode-text: #111827;        /* body text */
+}
+```
+
+The other variables are listed at the top of `lode/static/style.css` (section 0, design
+tokens): neutrals (`--lode-muted`, `--lode-border`, `--lode-surface`, …) and the colours of
+the entity types (`--lode-type-concept`, `--lode-type-relation`, …).
+
+## Things to keep in mind
+
+- **Ids.** The fragment uses ids for its anchors: `toc`, `namespaces` and one per entity. They
+  must not be used elsewhere in the host page.
+- **Scripts.** The host page must allow `lode.js`, and `marked` and `dompurify` from
+  `cdn.jsdelivr.net`.
+- **Warnings.** With `warnings=true` the reader warnings appear as toasts at the top right of
+  the window, as on a LODE page.
