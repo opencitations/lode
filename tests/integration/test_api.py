@@ -107,6 +107,25 @@ def test_post_file_without_embed_is_a_whole_page(fabio_ttl):
     assert "lode.js" in resp.text and "LODE.init(document.body)" in resp.text
 
 
+def test_embed_demo_shows_a_fragment_inside_a_host_page(fabio_ttl):
+    """The demo wraps the fragment in a host page, wires it with LODE.init, links back to itself."""
+    with open(fabio_ttl, "rb") as f:
+        token = client.post("/extract", data={"read_as": "owl"},
+                            files={"file": ("fabio.ttl", f, "text/turtle")}).headers["X-LODE-Upload-Id"]
+    resp = client.get("/embed/demo", params={"read_as": "owl", "upload_id": token})
+    assert resp.status_code == 200
+    assert "lode-embed" in resp.text and "LODE.init(" in resp.text
+    assert "/embed/demo?read_as=owl" in resp.text
+
+
+def test_embed_demo_sends_exports_to_extract():
+    """An export link of the demo is not a page: it is redirected to /extract, same query."""
+    resp = client.get("/embed/demo", params={"read_as": "owl", "upload_id": "0" * 32, "format": "ttl"},
+                      follow_redirects=False)
+    assert resp.status_code == 307
+    assert resp.headers["location"].startswith("/extract?") and "format=ttl" in resp.headers["location"]
+
+
 def test_links_base_rejects_script_urls(fabio_ttl):
     """A javascript: links_base is a domain error (HTTP 400), never rendered."""
     with open(fabio_ttl, "rb") as f:

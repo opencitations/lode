@@ -1,0 +1,34 @@
+{# The page of GET /embed/demo: a host page that is not LODE's, with its own styles, and a
+   LODE fragment inside it, wired the way a host does it (docs/usage/embedding.md): the
+   stylesheet, the markdown libraries and lode.js in the head, LODE.init once the fragment is
+   in the page. `fragment` is the HTML that /extract?embed=true returns. #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LODE embed demo</title>
+    <style>
+        /* The host's own styles: they stay on the host's elements, LODE's stay in the fragment. */
+        body { margin: 0; font-family: Georgia, serif; background: #f6f3ea; color: #3b2f2f; }
+        .demo-header { padding: 1rem 2rem; background: #3b2f2f; color: #fff; }
+        .demo-header h1 { margin: 0; font-size: 1.5rem; }
+        .demo-note { max-width: 1100px; margin: 1.5rem auto; padding: 1rem; border: 2px dashed #3b2f2f; }
+        .demo-frame { max-width: 1100px; margin: 0 auto 3rem; padding: 1rem; border: 1px solid #d6cfc0; background: #fff; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+    <script src="{{ url_for('static', path='lode.js') }}"></script>
+</head>
+<body>
+    <header class="demo-header"><h1>A host page (demo)</h1></header>
+    <p class="demo-note">
+        This page is not LODE: it stands for a site that shows LODE documentation inside its own pages.
+        The framed box below is the fragment returned by <code>/extract?embed=true</code>, placed here
+        by the host, which then calls <code>LODE.init</code> on it. Its links come back to this demo.
+    </p>
+    <div class="demo-frame" id="doc">{{ fragment|safe }}</div>
+    <script>LODE.init(document.querySelector("#doc .lode-embed"));</script>
+</body>
+</html>
