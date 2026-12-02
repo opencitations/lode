@@ -25,34 +25,6 @@ The site (the **host**) asks LODE for the fragment from its server, puts it in i
 loads one stylesheet and one script. Every style of the fragment is scoped to `.lode-root`,
 so the rest of the host page keeps its own look.
 
-## See it working
-
-The folder `docs/examples/` of the repository holds a complete host, to run next to LODE:
-`embed_host.py`, a small server written with the Python standard library, and
-`embed_host.html`, its page, styled with Tailwind as a real site would be. The server does
-every step of this guide: it asks LODE for the fragment, puts it in the page, and forwards
-the links of the fragment and LODE's `/static/` to LODE, so it can be navigated like a real
-integration.
-
-With LODE running on port `8000` (`8080` with Docker: add `--lode http://localhost:8080`),
-from the root of the repository:
-
-```bash
-# a file of your own: it is uploaded to LODE first
-python docs/examples/embed_host.py --file my-ontology.ttl
-
-# or an ontology on the web
-python docs/examples/embed_host.py --url https://w3id.org/spar/cito
-```
-
-Then open `http://localhost:9090` (`--port` changes it). `--read-as skos` reads the file as a
-SKOS vocabulary. The page of the host is this one: LODE's fragment takes the place of the
-`LODE-FRAGMENT` comment.
-
-```{literalinclude} ../examples/embed_host.html
-:language: html
-```
-
 ## 1. Ask for a fragment
 
 Add `embed=true` to [`/extract`](../api/endpoints.md#get-extract), together with
