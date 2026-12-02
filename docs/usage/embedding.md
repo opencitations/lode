@@ -12,13 +12,14 @@ layout around it. LODE gives it the documentation as an HTML **fragment**: no `<
 <div class="lode-root lode-embed">
   <aside class="toc-sidebar">… the side table of contents …</aside>
   <div class="lode-page">… title, metadata, export buttons, table of contents, cards …</div>
+  <div class="toc-float-search">… the search of the cards …</div>
 </div>
 ```
 
-The side table of contents is a column of the fragment, not a panel fixed to the window: it
-stays inside the space the host gives to the fragment and sticks to the top while the
-fragment scrolls. On narrow screens it is hidden and the table of contents at the top of the
-page remains.
+The side table of contents and the search are part of the fragment, not panels fixed to the
+window: they stay inside the space the host gives to the fragment. The sidebar sticks to the
+top while the fragment scrolls, the search button to its right edge. On narrow screens the
+sidebar is hidden and the table of contents at the top of the page remains.
 
 The site (the **host**) asks LODE for the fragment from its server, puts it in its page, and
 loads one stylesheet and one script. Every style of the fragment is scoped to `.lode-root`,

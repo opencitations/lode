@@ -108,6 +108,7 @@ The base templates are in `lode/templates/`:
 | `page.html` | The whole page: the document, the sidebar and the footer around `_body.html`. It needs one global from the adapter, `url_for(name, path)`, to find the stylesheet. |
 | `embed.html` | The same content as a fragment, with no document, footer or script, to place inside another page; the sidebar is a column of the fragment. Everything in it is under `.lode-embed`. |
 | `_body.html` | The content shared by `page.html` and `embed.html`: the title, the metadata, the export buttons, the table of contents and the cards. |
+| `_search.html` | The search of the cards by label, shared by `page.html` and `embed.html`. |
 | `_icons.html` | The macro `icon`, the SVG icons of the viewer. |
 | `_toc.html` | The navigation: the macros `sidebar` and `contents`. |
 | `_card.html` | The macro `card`, the content of one entity. |

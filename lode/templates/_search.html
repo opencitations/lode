@@ -1,0 +1,24 @@
+{# The search of the cards by label: a round button that opens a field. Shown with the whole
+   artefact only (with one resource there is nothing to search). Included by page.html, where it
+   is fixed to the window, and by embed.html, where it sticks to the edge of the fragment (see
+   `.lode-embed` in style.css). Its behaviour is in lode.js, wired by LODE.init. #}
+{% from '_icons.html' import icon %}
+
+{% if not focus %}
+<div id="toc-float-search" class="toc-float-search">
+    <button type="button" id="toc-float-search-toggle" class="toc-float-search-toggle" title="Search terms">
+        {{ icon('search') }}
+    </button>
+    <div class="toc-float-search-panel">
+        <input type="text" id="toc-float-search-input" class="toc-float-search-input"
+            placeholder="Search terms..." autocomplete="off">
+        <span id="toc-float-search-count" class="toc-float-search-count"></span>
+        <button type="button" id="toc-float-search-prev" class="toc-float-search-nav" title="Previous match">
+            {{ icon('chevron-up') }}
+        </button>
+        <button type="button" id="toc-float-search-next" class="toc-float-search-nav" title="Next match">
+            {{ icon('chevron-down') }}
+        </button>
+    </div>
+</div>
+{% endif %}

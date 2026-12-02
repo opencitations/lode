@@ -505,6 +505,18 @@
     z-index: auto;
 }
 .lode-root.lode-embed .lode-page { flex: 1 1 auto; min-width: 0; }
+
+/* Embedded search: a last column of no width, sticking halfway down the visible part of the
+   fragment; its button and field open leftwards, over the right margin of the page. */
+.lode-root.lode-embed .toc-float-search {
+    position: sticky;
+    top: calc(var(--lode-sticky-top, 0px) + 50vh);
+    right: auto;
+    flex: 0 0 0;
+    width: 0;
+    justify-content: flex-end;
+    z-index: 2;
+}
 .lode-root.lode-embed.toc-sidebar-open,
 .lode-root.lode-embed.toc-sidebar-closed { margin-left: 0; }
 

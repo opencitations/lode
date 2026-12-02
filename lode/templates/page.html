@@ -4,7 +4,6 @@
    page is served from, so it is not data of the artefact. The content itself is in _body.html. #}
 
 {% from '_toc.html' import sidebar %}
-{% from '_icons.html' import icon %}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -17,24 +16,7 @@
 <body class="lode-root">
     {{ sidebar(toc) }}
 
-    {% if not focus %}
-        <div id="toc-float-search" class="toc-float-search">
-            <button type="button" id="toc-float-search-toggle" class="toc-float-search-toggle" title="Search terms">
-                {{ icon('search') }}
-            </button>
-            <div class="toc-float-search-panel">
-                <input type="text" id="toc-float-search-input" class="toc-float-search-input"
-                    placeholder="Search terms..." autocomplete="off">
-                <span id="toc-float-search-count" class="toc-float-search-count"></span>
-                <button type="button" id="toc-float-search-prev" class="toc-float-search-nav" title="Previous match">
-                    {{ icon('chevron-up') }}
-                </button>
-                <button type="button" id="toc-float-search-next" class="toc-float-search-nav" title="Next match">
-                    {{ icon('chevron-down') }}
-                </button>
-            </div>
-        </div>
-    {% endif %}
+    {% include '_search.html' %}
 
     <div class="lode-page">
         {% include '_body.html' %}
