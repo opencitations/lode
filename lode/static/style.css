@@ -491,6 +491,23 @@
     transition: transform .2s ease, width .2s ease;
 }
 
+/* Embedded: the sidebar is a column of the fragment, not a panel of the window, so it never
+   covers the host page. It sticks while the fragment scrolls; a host with a fixed header sets
+   --lode-sticky-top to its height. The margins that make room for the fixed sidebar of a
+   page do not apply. */
+.lode-root.lode-embed { display: flex; align-items: flex-start; }
+.lode-root.lode-embed .toc-sidebar {
+    position: sticky;
+    top: var(--lode-sticky-top, 0px);
+    bottom: auto;
+    flex: 0 0 auto;
+    height: calc(100vh - var(--lode-sticky-top, 0px));
+    z-index: auto;
+}
+.lode-root.lode-embed .lode-page { flex: 1 1 auto; min-width: 0; }
+.lode-root.lode-embed.toc-sidebar-open,
+.lode-root.lode-embed.toc-sidebar-closed { margin-left: 0; }
+
 .lode-root .toc-sidebar.closed { width: var(--toc-sidebar-collapsed-w); }
 .lode-root .toc-sidebar.closed .toc-sidebar-inner { display: none; }
 

@@ -1,10 +1,14 @@
-{# The page as a fragment, to place inside another page: no <html>, <head>, sidebar, footer or
-   script. Everything is under `.lode-root`, so a host page keeps its own styles. The host loads
-   style.css, the markdown libraries and lode.js itself, then calls LODE.init on the fragment
-   (docs/api/endpoints.md): a script inside a fragment inserted by a single-page app never runs.
-   The content is the same as the page's, see _body.html. #}
+{# The page as a fragment, to place inside another page: no <html>, <head>, footer or script.
+   The sidebar is a column of the fragment, not a panel of the window (see `.lode-embed` in
+   style.css). Everything is under `.lode-root`, so a host page keeps its own styles. The host
+   loads style.css, the markdown libraries and lode.js itself, then calls LODE.init on the
+   fragment (docs/usage/embedding.md): a script inside a fragment inserted by a single-page
+   app never runs. The content is the same as the page's, see _body.html. #}
+
+{% from '_toc.html' import sidebar %}
 
 <div class="lode-root lode-embed">
+    {{ sidebar(toc) }}
     <div class="lode-page">
         {% include '_body.html' %}
     </div>

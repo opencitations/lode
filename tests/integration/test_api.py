@@ -85,8 +85,8 @@ def test_post_file_embed_is_a_fragment(fabio_ttl):
         )
     assert resp.status_code == 200
     assert "lode-embed" in resp.text
-    # elements, not class names: the scripts of the page mention those names in their code
-    assert "<aside" not in resp.text and "<footer" not in resp.text
+    # the sidebar is part of the fragment (a column of it); the footer of the page is not
+    assert "<aside" in resp.text and "<footer" not in resp.text
     # no script: a single-page app would never run it; the host calls LODE.init instead
     assert "<script" not in resp.text
     assert "embed=true" in resp.text            # navigation stays a fragment

@@ -27,7 +27,8 @@
 
 {% macro sidebar(toc) %}
 {% if toc %}
-<aside id="toc-sidebar" class="toc-sidebar open" aria-label="Table of Contents">
+{# data-single-card: lode.js shows the card of an entity alone when its entry is clicked #}
+<aside id="toc-sidebar" class="toc-sidebar open" aria-label="Table of Contents" data-single-card>
 
     <div class="toc-sidebar-inner">
         <div class="toc-sidebar-header">
@@ -57,78 +58,7 @@
         </nav>
     </div>
 </aside>
-
-<script>
-(function () {
-    const sidebar = document.getElementById('toc-sidebar');
-    if (!sidebar) return;
-
-    document.body.classList.add('toc-sidebar-open', 'toc-sidebar-wide');
-
-        // A click on an entity shows its card alone: the card and its ancestors are marked, and the
-    // style hides what is beside them (the list, the title, the other cards). Nothing is cloned,
-    // so the buttons of the card keep working. The URL hash decides, so a link and Back work too.
-    const SINGLE = '.lode-card.anchor-offset';
-
-    function clearCard() {
-        document.querySelectorAll('.card-path, .card-selected')
-            .forEach(el => el.classList.remove('card-path', 'card-selected'));
-        document.body.classList.remove('card-view');
-    }
-
-    function showCard(card) {
-        clearCard();
-        card.classList.add('card-selected');
-        for (let p = card.parentElement; p && p !== document.body; p = p.parentElement) {
-            p.classList.add('card-path');
-        }
-        document.body.classList.add('card-view');
-        window.scrollTo(0, 0);
-    }
-
-    function route() {
-        const id = decodeURIComponent(location.hash.slice(1));
-        const target = id ? document.getElementById(id) : null;
-        if (target && target.matches(SINGLE)) {
-            showCard(target);
-        } else {
-            clearCard();
-            if (target) target.scrollIntoView();
-        }
-        sidebar.querySelectorAll('a.active').forEach(a => a.classList.remove('active'));
-        const current = sidebar.querySelector('a[href="#' + id + '"]');
-        if (current && document.body.classList.contains('card-view')) current.classList.add('active');
-    }
-
-    window.addEventListener('hashchange', route);
-    route();
-
-    // Highlight currently-visible section/entity while scrolling.
-    const links = sidebar.querySelectorAll('a[href^="#"]');
-    const byId = new Map();
-    links.forEach(a => byId.set(a.getAttribute('href').slice(1), a));
-
-    const targets = [];
-    byId.forEach((_, id) => {
-        const el = document.getElementById(id);
-        if (el) targets.push(el);
-    });
-
-    if ('IntersectionObserver' in window && targets.length) {
-        const io = new IntersectionObserver(entries => {
-            if (document.body.classList.contains('card-view')) return;
-            entries.forEach(e => {
-
-                const a = byId.get(e.target.id);
-                if (!a) return;
-                if (e.isIntersecting) a.classList.add('active');
-                else a.classList.remove('active');
-            });
-        }, { rootMargin: '-30% 0px -60% 0px', threshold: 0 });
-        targets.forEach(t => io.observe(t));
-    }
-})();
-</script>
+{# Its behaviour (the entry in view, the single card) is in lode.js, wired by LODE.init. #}
 {% endif %}
 {% endmacro %}
 

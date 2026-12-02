@@ -6,13 +6,19 @@ LODE 2 is under development and in beta: anything described in this documentatio
 
 A site can show LODE documentation inside its own pages, with its own header, menus and
 layout around it. LODE gives it the documentation as an HTML **fragment**: no `<html>`,
-`<head>`, sidebar, footer or script, only the content, under one element:
+`<head>`, footer or script, only the content, under one element:
 
 ```html
 <div class="lode-root lode-embed">
+  <aside class="toc-sidebar">… the side table of contents …</aside>
   <div class="lode-page">… title, metadata, export buttons, table of contents, cards …</div>
 </div>
 ```
+
+The side table of contents is a column of the fragment, not a panel fixed to the window: it
+stays inside the space the host gives to the fragment and sticks to the top while the
+fragment scrolls. On narrow screens it is hidden and the table of contents at the top of the
+page remains.
 
 The site (the **host**) asks LODE for the fragment from its server, puts it in its page, and
 loads one stylesheet and one script. Every style of the fragment is scoped to `.lode-root`,
@@ -144,6 +150,12 @@ stylesheet, without touching LODE:
 The other variables are listed at the top of `lode/static/style.css` (section 0, design
 tokens): neutrals (`--lode-muted`, `--lode-border`, `--lode-surface`, …) and the colours of
 the entity types (`--lode-type-concept`, `--lode-type-relation`, …).
+
+A host with a fixed header sets its height, so the sticky sidebar stops below it:
+
+```css
+.lode-embed { --lode-sticky-top: 64px; }
+```
 
 ## Things to keep in mind
 
