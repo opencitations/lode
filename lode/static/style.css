@@ -517,6 +517,8 @@
     justify-content: flex-end;
     z-index: 2;
 }
+/* the column has no width: without this the button and the field would shrink to fit in it */
+.lode-root.lode-embed .toc-float-search > * { flex-shrink: 0; }
 .lode-root.lode-embed.toc-sidebar-open,
 .lode-root.lode-embed.toc-sidebar-closed { margin-left: 0; }
 
