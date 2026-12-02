@@ -345,25 +345,45 @@ def _error_payload(exc: Exception) -> dict:
     }
 
 
+_TRUE = {"1", "true", "yes", "on"}
+
+
+def _error_response(request: Request, exc: Exception, status: int) -> HTMLResponse:
+    """Render an error as the page the request asked for: a whole page, or a fragment.
+
+    A request in embed mode gets the error as a fragment (error_embed.html), because a host
+    puts the response inside its own page: a whole error page would bring its stylesheets into
+    the host. The routes record the mode in request.state as soon as they start; a request
+    stopped before a route (the upload size check) is in embed mode when its query says so.
+    The demo puts the fragment back into its host page. The status code stays the error's.
+    """
+    error = _error_payload(exc)
+    embed = (getattr(request.state, "embed", False)
+             or request.query_params.get("embed", "").lower() in _TRUE)
+    if not embed:
+        return templates.TemplateResponse(request, "error.html", {"error": error}, status_code=status)
+    fragment = templates.get_template("error_embed.html").render(error=error, embed=True)
+    if getattr(request.state, "embed_demo", False):
+        return templates.TemplateResponse(request, "embed_demo.html", {"fragment": fragment},
+                                          status_code=status)
+    return HTMLResponse(fragment, status_code=status)
+
+
 @app.exception_handler(LODEError)
 async def lode_error_handler(request: Request, exc: LODEError):
-    """Show a domain error (LODEError) as an HTML page with HTTP 400."""
+    """Show a domain error (LODEError) with HTTP 400, as a page or a fragment (see _error_response)."""
     logger.error(f"{type(exc).__name__}: {exc}")
-    return templates.TemplateResponse(
-        "error.html", {"request": request, "error": _error_payload(exc)}, status_code=400
-    )
+    return _error_response(request, exc, 400)
 
 
 @app.exception_handler(Exception)
 async def unexpected_error_handler(request: Request, exc: Exception):
-    """Show an unhandled exception as an HTML page with HTTP 500.
+    """Show an unhandled exception with HTTP 500, as a page or a fragment (see _error_response).
 
     The full traceback goes to the server log; the page shows it only in debug mode.
     """
     logger.exception("Unexpected error")
-    return templates.TemplateResponse(
-        "error.html", {"request": request, "error": _error_payload(exc)}, status_code=500
-    )
+    return _error_response(request, exc, 500)
 
 
 # ==========================================================================
@@ -381,10 +401,7 @@ async def limit_upload_size(request: Request, call_next):
                 "File too large",
                 context={"bytes": int(declared), "max": security.MAX_BYTES},
             )
-            return templates.TemplateResponse(
-                "error.html", {"request": request, "error": _error_payload(exc)},
-                status_code=400,
-            )
+            return _error_response(request, exc, 400)
     return await call_next(request)
 
 
@@ -428,6 +445,7 @@ def extract_get(
 ):
     """Render an artefact. Returns HTML by default, or RDF when a serialization
     is requested via the `format` query or the `Accept` header."""
+    request.state.embed = embed   # read by _error_response: an error must be a fragment too
     artefact = _resolve_artefact(read_as, url, upload_id, imported, closure, partial_import,
                                  warnings, use_cache=cache)
 
@@ -485,6 +503,7 @@ async def extract_post(
     The response carries the spool token in the X-LODE-Upload-Id header, so a calling
     service can reuse the upload (GET /extract, GET /build) without parsing the HTML.
     """
+    request.state.embed = embed   # read by _error_response: an invalid upload must be a fragment too
     logger.info("=== FILE UPLOAD START ===")
     logger.info(f"Filename: {file.filename}")
     logger.info(f"Format: {read_as}")
@@ -577,6 +596,9 @@ def embed_demo(
     """
     if format:
         return RedirectResponse(f"/extract?{request.url.query}")
+    # read by _error_response: an error is shown inside the host page, as a host would show it
+    request.state.embed = True
+    request.state.embed_demo = True
     artefact = _resolve_artefact(read_as, url, upload_id, imported, closure, partial_import, False)
     fragment = _render_view(request, artefact, resource=resource, lang=lang,
                             source_url=url, upload_id=upload_id, read_as=read_as,

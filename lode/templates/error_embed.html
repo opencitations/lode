@@ -1,0 +1,9 @@
+{# An error in embed mode: _error_body.html as a fragment under .lode-embed, as embed.html is for
+   _body.html. No document, stylesheet or script, so the page of the host keeps its look; the
+   status code of the response (4xx, 5xx) tells the host it is an error. Rendered with
+   embed=true, which leaves out the link to LODE's form. #}
+<div class="lode-root lode-embed">
+    <div class="lode-page">
+        {% include '_error_body.html' %}
+    </div>
+</div>

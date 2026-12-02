@@ -126,6 +126,33 @@ def test_embed_demo_sends_exports_to_extract():
     assert resp.headers["location"].startswith("/extract?") and "format=ttl" in resp.headers["location"]
 
 
+def test_embed_error_is_a_fragment():
+    """An invalid upload in embed mode: a 400 fragment, never a whole page that brings Bootstrap."""
+    resp = client.post("/extract", data={"read_as": "owl", "embed": "true"},
+                       files={"file": ("bad.exe", b"not an ontology", "application/octet-stream")})
+    assert resp.status_code == 400
+    assert "lode-embed" in resp.text and "lode-error" in resp.text
+    assert "bootstrap" not in resp.text.lower() and "<script" not in resp.text
+    assert "Try another artefact" not in resp.text      # inside a host it would lead out of it
+
+
+def test_error_page_and_embedded_error_share_their_content():
+    """The whole page of an error and its fragment show the same content, the page with its link."""
+    page = client.post("/extract", data={"read_as": "owl"},
+                       files={"file": ("bad.exe", b"x", "application/octet-stream")})
+    assert page.status_code == 400
+    assert "lode-error" in page.text and "Try another artefact" in page.text
+    assert "bootstrap" not in page.text.lower()
+
+
+def test_embed_demo_error_stays_inside_the_host_page():
+    """An error in the demo is shown inside the host page, as a host would show it."""
+    resp = client.get("/embed/demo", params={"read_as": "owl", "upload_id": "0" * 32})
+    assert resp.status_code == 400
+    assert "embed demo" in resp.text and "lode-error" in resp.text and "Upload expired" in resp.text
+    assert "bootstrap@" not in resp.text
+
+
 def test_links_base_rejects_script_urls(fabio_ttl):
     """A javascript: links_base is a domain error (HTTP 400), never rendered."""
     with open(fabio_ttl, "rb") as f:

@@ -1279,6 +1279,53 @@
 }
 
 
+/* ==========================================================================
+   15c. ERROR
+   The content of an error (_error_body.html), the same on the error page and
+   in a fragment: what went wrong at the top, the details folded below.
+   ========================================================================== */
+
+.lode-root .lode-error {
+    max-width: 720px;
+    margin: 3rem auto;
+    padding: 1.5rem;
+    background: var(--lode-bg);
+}
+.lode-root .lode-error-head { margin-bottom: 1.5rem; text-align: center; }
+.lode-root .lode-error-icon {
+    display: block;
+    margin: 0 auto .5rem;
+    font-size: 2.5rem;
+    color: var(--lode-alert);
+}
+/* text-align set here: the heading rule of section 1 aligns every heading to the left */
+.lode-root .lode-error-title { margin-bottom: .25rem; font-weight: 700; text-align: center; }
+.lode-root .lode-error-message { margin: 0; padding: 0; color: var(--lode-muted); }
+
+.lode-root .lode-error-details { border: 1px solid var(--lode-border); }
+.lode-root .lode-error-details > summary { padding: .75rem 1rem; }
+.lode-root .lode-error-details[open] > summary { border-bottom: 1px solid var(--lode-border); }
+
+/* Name and value side by side, stacked on narrow screens */
+.lode-root .lode-error-facts {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: .25rem 1rem;
+    margin: 0;
+    padding: 1rem;
+    font-size: .875em;
+}
+@media (min-width: 576px) {
+    .lode-root .lode-error-facts { grid-template-columns: 25% 1fr; }
+}
+.lode-root .lode-error-facts dt { margin-top: 0; }
+.lode-root .lode-error-facts dd { margin: 0; overflow-wrap: anywhere; }
+.lode-root .lode-error-facts ul { margin: 0; padding-left: 1rem; }
+.lode-root .lode-error-facts pre { margin: 0; white-space: pre-wrap; }
+
+.lode-root .lode-error-actions { margin-top: 1.5rem; text-align: center; }
+
+
 
 /* SKOS RELATED STYLES */
 

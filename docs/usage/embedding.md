@@ -209,6 +209,14 @@ of the host can ask LODE. A host keeps it narrow:
 
 ## Things to keep in mind
 
+- **Errors.** When the artefact cannot be read (a file that is not RDF, a URL that answers with
+  an HTML page, an expired upload), a request with `embed=true` gets the error as a fragment,
+  `<div class="lode-root lode-embed">` with the message, and the status code of the error (400,
+  or 500 for an unexpected one). The host checks the status, and shows the fragment in place of
+  the documentation. The only exception is a file over the size limit, refused before the
+  request is read: it gets the fragment only when `embed=true` is in the query string, not just
+  in the form.
+
 - **Ids.** The fragment uses ids for its anchors: `toc`, `namespaces` and one per entity. They
   must not be used elsewhere in the host page.
 - **Scripts.** The host page must allow `lode.js`, and `marked` and `dompurify` from

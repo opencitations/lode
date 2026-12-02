@@ -1,0 +1,51 @@
+{# The content of an error: what went wrong, and the details. Shared by error.html (the whole
+   page) and error_embed.html (a fragment inside a host page), so an error looks the same
+   everywhere. With `embed` set there is no link to LODE's form: inside a host it would lead
+   out of it. `error` is the dict of api._error_payload. #}
+{% from '_icons.html' import icon %}
+
+<div class="lode-error">
+    <div class="lode-error-head">
+        {{ icon('exclamation-triangle', 'lode-error-icon') }}
+        <h4 class="lode-error-title">{{ error.type or 'Error' }}</h4>
+        <p class="lode-error-message">{{ error.message }}</p>
+    </div>
+
+    <details class="lode-error-details">
+        <summary>Details</summary>
+        <dl class="lode-error-facts">
+            <dt>Type</dt>
+            <dd><code>{{ error.type }}</code></dd>
+
+            <dt>Message</dt>
+            <dd>{{ error.message }}</dd>
+
+            {% if error.request_id %}
+            <dt>Reference ID</dt>
+            <dd><code>{{ error.request_id }}</code></dd>
+            {% endif %}
+
+            {% if error.context %}
+            <dt>Context</dt>
+            <dd>
+                <ul>
+                    {% for k, v in error.context.items() %}
+                        <li><code>{{ k }}</code>: {{ v }}</li>
+                    {% endfor %}
+                </ul>
+            </dd>
+            {% endif %}
+
+            {% if error.traceback %}
+            <dt>Traceback</dt>
+            <dd><pre>{{ error.traceback }}</pre></dd>
+            {% endif %}
+        </dl>
+    </details>
+
+    {% if not embed %}
+    <div class="lode-error-actions">
+        <a href="/" class="lode-btn">Try another artefact</a>
+    </div>
+    {% endif %}
+</div>
