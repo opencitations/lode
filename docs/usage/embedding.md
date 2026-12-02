@@ -38,6 +38,26 @@ http://localhost:8000/embed/demo?read_as=owl&url=https://w3id.org/spar/cito
 Use port `8080` with Docker. The demo takes the same parameters as
 [`GET /extract`](../api/endpoints.md#get-extract), `upload_id` included.
 
+To see a file of your own, upload it first: the response header `X-LODE-Upload-Id` carries
+its token, and the demo takes the token instead of the URL.
+
+```bash
+token=$(curl -s -D - -o /dev/null -F read_as=owl -F file=@my-ontology.ttl \
+        http://localhost:8000/extract | grep -i x-lode-upload-id | tr -d '\r' | cut -d' ' -f2)
+echo "http://localhost:8000/embed/demo?read_as=owl&upload_id=$token"
+```
+
+In Windows PowerShell (`curl.exe`, since `curl` there is another command):
+
+```powershell
+$token = ((curl.exe -s -D - -o NUL -F read_as=owl -F file=@my-ontology.ttl http://localhost:8000/extract |
+          Select-String 'X-LODE-Upload-Id:\s*(\w+)').Matches[0].Groups[1].Value)
+start "http://localhost:8000/embed/demo?read_as=owl&upload_id=$token"
+```
+
+The token lasts `LODE_SPOOL_TTL` seconds (4 hours by default); after that the demo answers
+"Upload expired" and the file must be uploaded again.
+
 ## 1. Ask for a fragment
 
 Add `embed=true` to [`/extract`](../api/endpoints.md#get-extract), together with

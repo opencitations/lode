@@ -39,20 +39,26 @@ def resolve_links(view: ViewData, links: Links) -> None:
     is an anchor; it belongs to this documentation, so it goes where `links` says; otherwise it is
     outside and goes to its own IRI. When `links` gives no address for a page of this documentation,
     the link has no `href` and no `kind`: it is plain text.
+
+    A punned IRI (one IRI used as a relation and as an individual, say) has one card per type,
+    so an anchor is found by IRI and type; a link with no type, or with a type that has no card
+    here, goes to the first card of the IRI.
     """
-    anchors = {}
+    anchors, first = {}, {}
     for card in view["cards"]:
-        anchors.setdefault(card["iri"], card["anchor"])
+        anchors.setdefault((card["iri"], card["type"]), card["anchor"])
+        first.setdefault(card["iri"], card["anchor"])
 
     def to_page(item, iri):
         href = links.resource(iri)
         item["href"], item["kind"] = href, ("page" if href else None)
 
-    def point(item, iri, internal):
+    def point(item, iri, internal, type_=None):
+        anchor = anchors.get((iri, type_)) or first.get(iri)
         if not iri:
             item["href"], item["kind"] = None, None
-        elif iri in anchors:
-            item["href"], item["kind"] = f"#{anchors[iri]}", "anchor"
+        elif anchor:
+            item["href"], item["kind"] = f"#{anchor}", "anchor"
         elif internal:
             href = links.resource(iri)
             item["href"], item["kind"] = (href, "page") if href else (iri, "external")
@@ -60,7 +66,7 @@ def resolve_links(view: ViewData, links: Links) -> None:
             item["href"], item["kind"] = iri, "external"
 
     def value(v):
-        point(v, v["iri"], v["kind"] == "page")
+        point(v, v["iri"], v["kind"] == "page", v["type"])
         for part in v["parts"]:
             value(part)
         if v["nested"]:
@@ -76,7 +82,7 @@ def resolve_links(view: ViewData, links: Links) -> None:
             value(v)
     for section in view["toc"]:
         for entry in section["entries"]:
-            point(entry, entry["iri"], True)
+            point(entry, entry["iri"], True, entry["type"])
     for card in view["cards"]:
         to_page(card, card["iri"])          # its own page, never an anchor to itself
         for values in (*card["relations"].values(), *card["statements"].values()):

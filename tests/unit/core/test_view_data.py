@@ -347,6 +347,7 @@ from rdflib import Graph
 import pytest
 
 from lode.api import _WebLinks, _check_links_base
+from lode.viewer.contract import resolve_links
 from lode.exceptions import ArtefactValidationError
 from lode.builder import _StaticLinks
 
@@ -419,6 +420,23 @@ def test_links_base_rejects_unsafe_values(bad):
 def test_links_base_accepts_safe_values(good):
     """A site-relative path, or nothing at all, is accepted."""
     _check_links_base(good)
+
+
+def test_a_punned_iri_links_to_the_card_of_its_own_type():
+    """Same IRI as a relation and an individual: each link and TOC entry reaches its own card."""
+    iri = "http://example.org/motif"
+    base = {**_short("Motif"), "iri": iri, "deprecated": False, "relations": {},
+            "statements": {}, "characteristics": [], "provenance": []}
+    rel = {**base, "type": "Relation", "anchor": "id_m_Relation"}
+    ind = {**base, "type": "Individual", "anchor": "id_m_Individual"}
+    link = _value(text="Motif", iri=iri, kind="page", type="Individual")
+    rel["relations"] = {"also defined as": [link]}
+    entry = {**_short("Motif"), "iri": iri, "type": "Individual", "anchor": "id_m_Individual"}
+    view = {"model": _model(), "focus": None, "cards": [rel, ind],
+            "toc": [{"id": "individuals", "type": "Individual", "label": "Individuals", "entries": [entry]}]}
+    resolve_links(view, Links())
+    assert link["href"] == "#id_m_Individual"
+    assert entry["href"] == "#id_m_Individual"
 
 
 def test_a_static_site_cannot_open_another_ontology():
