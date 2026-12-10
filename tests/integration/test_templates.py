@@ -1,7 +1,7 @@
 """Contract-based templates: each partial is rendered on its own, with StrictUndefined.
 
 A key read outside the contract makes the render fail, so the templates cannot
-drift from docs/usage/viewer_contract.md.
+drift from lode/viewer/view_data.py.
 """
 from pathlib import Path
 

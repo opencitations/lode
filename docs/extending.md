@@ -194,7 +194,11 @@ The empty `Statement` list is the quick check for a new mapper: every triple it 
 
 ## The viewer
 
-`viewer.yaml` has two required keys, `type_map` and `toc`, and two optional ones, `vocabulary` and `characteristics`. From `lode/profiles/skos/viewer.yaml`:
+What a viewer is and what it returns, the contract, is on the [Viewer](examples/viewer.ipynb) page. A profile gives three things, each one only when the previous is not enough: a `viewer.yaml`, a viewer class, its own templates.
+
+### `viewer.yaml`
+
+It has two required keys, `type_map` and `toc`, and two optional ones, `vocabulary` and `characteristics`. From `lode/profiles/skos/viewer.yaml`:
 
 ```yaml
 type_map:
@@ -207,16 +211,52 @@ vocabulary:
   is sub concept of: broader
 ```
 
-`type_map` gives the display names, `toc` the sections in order (model class, section id, `type_map` key), `vocabulary` the words shown instead of the internal ones. A missing file or key raises `ValueError`.
+`type_map` gives the display names, `toc` the sections in order (model class, section id, `type_map` key), `vocabulary` the words shown instead of the internal ones, `characteristics` the boolean fields shown as flags. Only the classes in `toc` get a card and a page. A missing file or key raises `ValueError`.
 
-The viewer class is a subclass of `BaseViewer`, and it can be empty:
+### The viewer class
+
+A subclass of `BaseViewer`, and it can be empty:
 
 ```python
 class MyViewer(BaseViewer):
     """Viewer of the <format> profile: everything it shows comes from viewer.yaml."""
 ```
 
-A profile that needs a different page puts the templates that differ in `templates/`. A file there replaces the base file of the same name; the others come from `lode/templates/`.
+When the contract has no place for some data, the class adds it. SKOS adds the taxonomy of its concepts as a `tree` in each section of `toc` (`lode/profiles/skos/viewer.py`):
+
+1. **Declare the shape.** Extend the contract classes of `lode/viewer/view_data.py` with the new key. The top level of `ViewData` is fixed: the key goes inside an existing structure.
+2. **Add the data where it is built.** Override the step that builds that part, call `super()`, and give the key to *every* item, with `[]` where there is nothing.
+3. **Give the new items their links.** `resolve_links` fills in the structures of the contract only, so override `view()` and copy the address from the contract entry with the same IRI.
+4. **Read it in a template**, and render it in a test, as `tests/unit/core/test_view_data.py` does.
+
+```python
+def _build_toc(self, language: str) -> List[TocSection]:
+    """Build the navigation, with the taxonomy of the concepts added to the sections."""
+    toc = super()._build_toc(language)
+    concepts = [i for i in self.get_toc_entities() if type(i).__name__ == 'Concept']
+    for section in toc:
+        section['tree'] = self._build_taxonomy(concepts, language) if section['type'] == 'Concept' else []
+    return toc
+```
+
+| Method | What it builds |
+|--------|----------------|
+| `view()` | The whole `ViewData`. Public: the web service and the static builder call it. |
+| `_build_toc(language)` | The sections of the navigation. |
+| `_build_cards(resource_uri, language)` | The cards of the main part. |
+| `_format_cards(members, language)` | One card for each entity. |
+| `_toc_entry(entity, language)` | One entry of the navigation. |
+| `_build_types()` | The `types` dictionary, from the `type_map` of `viewer.yaml`. |
+
+`view()` and the contract are the stable surface. The methods that start with an underscore can change between versions of LODE: a plugin that overrides one should pin the version it was written for.
+
+### Templates
+
+The base templates are in `lode/templates/`. `page.html` is the whole page and `embed.html` the same content as a fragment for another page; both draw `_body.html`, which is built from small files, one macro each: `_toc.html` (navigation), `_card.html` (one entity), `_value.html` (one value), `_metadata.html` (the header).
+
+A profile puts the templates that differ in its `templates/` folder. A file there replaces the base file of the same name; the others come from `lode/templates/`. SKOS replaces only `_toc.html`, which must keep the two macro names that the base templates import, `sidebar` and `contents`.
+
+A template reads the contract and nothing else. `docs/examples/minimal.html` is a complete one, and the tests render it with `StrictUndefined`, so a key outside the contract fails there.
 
 ## Shipping a profile as a plugin
 

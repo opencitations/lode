@@ -69,7 +69,7 @@ The numbers are those of the cards below. Solid arrows are the data flow; dotted
 :::{card} 5. Viewer
 **What it does.** Turns the artefact into the dictionaries the HTML templates render, and into RDF serializations.
 +++
-[Viewer](viewer.md)
+[Viewer](examples/viewer.ipynb)
 :::
 ::::
 

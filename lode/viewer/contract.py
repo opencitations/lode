@@ -38,7 +38,8 @@ def resolve_links(view: ViewData, links: Links) -> None:
     A link to a resource follows the first rule that applies: its card is on this very page, so it
     is an anchor; it belongs to this documentation, so it goes where `links` says; otherwise it is
     outside and goes to its own IRI. When `links` gives no address for a page of this documentation,
-    the link has no `href` and no `kind`: it is plain text.
+    the link goes to the IRI too, as "external". A card's own `href` is the only exception: with no
+    page it stays None, because a card never links to itself.
 
     A punned IRI (one IRI used as a relation and as an individual, say) has one card per type,
     so an anchor is found by IRI and type; a link with no type, or with a type that has no card

@@ -28,7 +28,7 @@ project:
           title: "Model: the entity classes"
         - file: examples/artefact.ipynb
           title: "Artefact: the result of reading"
-        - file: viewer.md
+        - file: examples/viewer.ipynb
           title: "Viewer: from artefact to output"
     - file: extending.md
       title: Extending LODE ⚠️
