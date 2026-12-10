@@ -34,13 +34,11 @@ class SkosViewer(BaseViewer):
 
     def view(self, resource_uri: Optional[str] = None, language: Optional[str] = None,
              links: Optional[Links] = None) -> ViewData:
-        """SKOS viewer.
+        """Return the base view, with the addresses copied into the taxonomy of the concepts.
 
-        Display names and table of contents come from viewer.yaml. Entities are
-        formatted by BaseViewer, so SKOS produces the same data structure as OWL. It adds the
-        taxonomy of the concepts, which its own sidebar (templates/_toc.html of this profile) draws.
+        `resolve_links` only knows the structures of the contract, so the tree nodes, which
+        SKOS adds, take the address of the navigation entry that has the same IRI.
         """
-
         data = super().view(resource_uri, language, links)
         for section in data['toc']:
             addresses = {e['iri']: (e['href'], e['kind']) for e in section['entries']}

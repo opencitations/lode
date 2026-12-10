@@ -1,9 +1,8 @@
 """Viewer for OWL artefacts."""
-from typing import Optional
+from typing import List, Optional
 
 from lode.viewer.base_viewer import BaseViewer
 from lode.viewer.view_data import Value, new_value
-from typing import List, Optional
 
 
 class OwlViewer(BaseViewer):
@@ -26,11 +25,9 @@ class OwlViewer(BaseViewer):
         if obj_type not in self._RESTRICTION_TYPES:
             return None
 
-        is_dep = getattr(obj, 'get_is_deprecated')() if hasattr(obj, 'get_is_deprecated') else getattr(
-            obj, 'is_deprecated', False)
         parts = self._parse_restriction(obj, language)   # recursively, into clickable parts
 
-        value['deprecated'] = bool(is_dep)
+        value['deprecated'] = bool(obj.get_is_deprecated())
         value['parts'] = parts
         value['text'] = "".join(p['text'] for p in parts if p['text'])
         value['type'] = obj_type

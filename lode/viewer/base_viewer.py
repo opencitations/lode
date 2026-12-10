@@ -36,8 +36,11 @@ class BaseViewer:
     steps that really need code.
     """
 
+    # Fields whose values a card shows as full IRIs, not labels: where they point is the point
+    _FULL_IRI_ATTRS = {'is_defined_by'}
+
     # ==========================================================================
-    # SETUP
+    # 1. SETUP
     # ==========================================================================
 
     def __init__(self, artefact):
@@ -107,9 +110,11 @@ class BaseViewer:
         return str(uri) in self._internal_iris
 
     def _is_toc_entity(self, entity) -> bool:
-        """Browsable (own card + clickable link) iff its type is in get_toc_config. 
-            Resources not listed in get_o_config are shown when mentioned as plain text 
-            in cards  (external-ref), just never linked."""
+        """Return True if the entity is browsable: it gets its own card and a clickable link.
+
+        Its type must be in get_toc_config and the graph must have triples about it. Other
+        resources are still shown when a card mentions them, but never get a page.
+        """
         toc_keys = {key for key, _id, _title in self.get_toc_config()}
         if type(entity).__name__ not in toc_keys:
             return False
@@ -120,7 +125,7 @@ class BaseViewer:
         return [i for i in self.artefact.get_entities() if self._is_toc_entity(i)]
 
     # ==========================================================================
-    # 3. LABELS AND LANGUAGES
+    # 4. LABELS AND LANGUAGES
     # ==========================================================================
 
     def _clean_name(self, name: str) -> str:
@@ -171,8 +176,8 @@ class BaseViewer:
         return None
 
     # ==========================================================================
-    # 3. VIEW DATA
-    # ==========================================================================    
+    # 5. VIEW DATA
+    # ==========================================================================
 
     def view(self, resource_uri: Optional[str] = None, language: Optional[str] = None,
              links: Optional[Links] = None) -> ViewData:
@@ -189,7 +194,7 @@ class BaseViewer:
         cards, error = self._build_cards(resource_uri, language)
         header = self._find_and_format_semantic_artefact_metadata(self.artefact.get_entities(), language)
         data = {
-            'model': to_model(header, self._formats(), self.format_warnings(self.artefact.warnings)),
+            'model': to_model(header, SERIALIZATION_FORMATS,self.format_warnings(self.artefact.warnings)),
             'toc': [] if resource_uri else self._build_toc(language),
             'types': self._build_types(),
             'cards': cards,
@@ -290,56 +295,50 @@ class BaseViewer:
                 'anchor': self._anchor(entity), 'href': None, 'kind': "page"}
 
     def _format_cards(self, members: List, language: Optional[str] = None) -> List[Card]:
-        """
-        onverts Python Models -> contract Entities (the content of a card).
-        Ensures the same keys across all viewers.
+        """Turn model entities into contract cards, sorted by label.
+
+        Every card has the same keys whatever the format, so one template reads them all.
+        Entities without an IRI get no card.
         """
         all_entities = self.artefact.get_entities()
 
         cards = []
         for entity in members:
-            uri = entity.has_identifier if hasattr(entity, 'has_identifier') else None
-
+            uri = entity.get_has_identifier()
             if not uri:
                 continue
 
-            # Extract internal attributes (SuperClasses, etc.)
+            # Every public field with a value becomes a relation (super classes, domain, ...)
             relations = {}
-            if hasattr(entity, '__dict__'):
-                for attr, value in entity.__dict__.items():
-                    if not attr.startswith('_') and value:
-                        # Skip attributes that are handled elsewhere or are empty
-                        # Clean up name:
-                        clean_name = self._clean_name(attr)
+            for attr, value in entity.__dict__.items():
+                if attr.startswith('_') or not value:
+                    continue
+                formatted_values = []
+                if isinstance(value, list):
+                    for v in self._select_by_language(value, language):
+                        # Nested list (e.g. has_property_chain: list of chains)
+                        if isinstance(v, list):
+                            chain_dict = self._resolve_chain_value(v, language)
+                            if chain_dict and chain_dict['text']:
+                                formatted_values.append(chain_dict)
+                            continue
+                        val_dict = self._resolve_resource_value(v, language)
+                        if val_dict['text']:
+                            formatted_values.append(val_dict)
+                else:
+                    val_dict = self._resolve_resource_value(value, language)
+                    if val_dict['text']:
+                        formatted_values.append(val_dict)
 
-                        # Process value (could be a list of objects)clean
-                        # We use the helper to get clean text for each item
-                        formatted_values = []
-                        if isinstance(value, list):
-                            for v in self._select_by_language(value, language):
-                                # Nested list (e.g. has_property_chain: list of chains)
-                                if isinstance(v, list):
-                                    chain_dict = self._resolve_chain_value(v, language)
-                                    if chain_dict and chain_dict['text']:
-                                        formatted_values.append(chain_dict)
-                                    continue
-                                # Normal list
-                                val_dict = self._resolve_resource_value(v, language)
-                                if val_dict['text']: formatted_values.append(val_dict)
-                        else:
-                            val_dict = self._resolve_resource_value(value, language)
-                            if val_dict['text']: formatted_values.append(val_dict)
-
-                        if formatted_values:
-                            if attr in self._FULL_IRI_ATTRS:
-                                for fv in formatted_values:
-                                    if fv['iri']:
-                                        fv['text'] = str(fv['iri'])
-                            if clean_name not in relations:
-                                relations[clean_name] = []
-                            for v in formatted_values:
-                                if v not in relations[clean_name]:  # Valentina FIX: this do not add duplicates in metadata values  
-                                    relations[clean_name].append(v)
+                if formatted_values:
+                    if attr in self._FULL_IRI_ATTRS:
+                        for fv in formatted_values:
+                            if fv['iri']:
+                                fv['text'] = str(fv['iri'])
+                    target = relations.setdefault(self._clean_name(attr), [])
+                    for v in formatted_values:
+                        if v not in target:  # two fields can share a display name: no duplicate values
+                            target.append(v)
             # Sort relations
             ordered_relations = {}
 
@@ -377,9 +376,6 @@ class BaseViewer:
             statements = self._format_statement(all_entities, entity, language)
             type_inst = type(entity).__name__.replace(" ", "_")
 
-            is_dep = getattr(entity, 'get_is_deprecated')() if hasattr(entity, 'get_is_deprecated') else getattr(
-                entity, 'is_deprecated', False)
-
             cards.append({
                 'iri': uri,
                 'type': type_inst,
@@ -387,7 +383,7 @@ class BaseViewer:
                 'anchor': self._anchor(entity),
                 'href': None,
                 'kind': "page" if self._is_internal(uri) else "external",
-                'deprecated': bool(is_dep),
+                'deprecated': bool(entity.get_is_deprecated()),
                 'relations': ordered_relations,
                 'statements': statements,
                 'characteristics': characteristics,
@@ -496,8 +492,8 @@ class BaseViewer:
         return data
 
     # ==========================================================================
-    # 3. VALUE RESOLUTION
-    # ==========================================================================    
+    # 6. VALUE RESOLUTION
+    # ==========================================================================
 
     def _resolve_special(self, obj, value: Value, language=None) -> Optional[Value]:
         """Resolve a value only one format knows how to render, or return None.
@@ -550,9 +546,6 @@ class BaseViewer:
         # --- 3. Literal Handling ---
         if obj_type == 'Literal':
             if hasattr(obj, 'get_has_value') and obj.get_has_value():
-                is_dep = getattr(obj, 'get_is_deprecated')() if hasattr(obj, 'get_is_deprecated') else getattr(
-                    obj, 'is_deprecated', False)
-                value['deprecated'] = bool(is_dep)
                 value['text'] = obj.get_has_value()
                 value['language'] = obj.get_has_language()
                 value['type'] = obj_type
@@ -603,9 +596,7 @@ class BaseViewer:
             if iri:
                 value['kind'] = "page" if internal else "external"
             value['imported'] = internal and not native
-            is_dep = getattr(obj, 'get_is_deprecated')() if hasattr(obj, 'get_is_deprecated') else getattr(
-                obj, 'is_deprecated', False)
-            value['deprecated'] = bool(is_dep)
+            value['deprecated'] = bool(obj.get_is_deprecated())
             value['type'] = obj_type
             try:
                 value['text'] = self._get_best_label(obj, language)
@@ -636,12 +627,8 @@ class BaseViewer:
                 for w in warnings]
 
     # ==========================================================================
-    # RDF RELATED FEATURES = Provenance + Export RDF
+    # 7. STATEMENTS
     # ==========================================================================
-            
-    def _formats(self):
-        """Return the export formats (triples): the same whatever modules are active."""
-        return SERIALIZATION_FORMATS
 
     def _format_statement(self, entities, target_entity, language=None) -> Dict:
         """
@@ -680,12 +667,10 @@ class BaseViewer:
 
         return dict(sorted(statements.items(), key=lambda kv: kv[0].lower()))
 
-    _FULL_IRI_ATTRS = {'is_defined_by'}
-    
     # ==========================================================================
-    # RDF RELATED FEATURES = Provenance + Export RDF
+    # 8. PROVENANCE AND EXPORT
     # ==========================================================================
-    
+
     def _serialize_provenance(self, entity) -> List[Dict[str, str]]:
         """Serialize the triples an entity comes from, once per available format.
 

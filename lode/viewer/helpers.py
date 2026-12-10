@@ -1,8 +1,8 @@
 """Stateless helpers shared by the viewers.
 
-Nothing here needs a Reader or a model entity: serialization formats, the
-deterministic order of the header metadata, label cleaning, URL heuristics and
-the loader of the per-format YAML configuration.
+Nothing here needs a Reader or a model entity: safe serialization, the
+deterministic order of the header metadata, label cleaning and the loader of
+the per-format YAML configuration.
 """
 import re
 from pathlib import Path
@@ -71,7 +71,7 @@ def annotation_sort_key(key: str) -> Tuple[int, str]:
 
 
 # ==========================================================================
-# 3. LABELS AND URLS
+# 3. LABELS
 # ==========================================================================
 
 def clean_name(name: str, vocabulary: Optional[Dict[str, str]] = None) -> str:
@@ -109,9 +109,8 @@ _REQUIRED_CONFIG_KEYS = ("type_map", "toc")
 def load_viewer_config(profile: Profile) -> dict:
     """Read viewer.yaml from the folder of `profile` and fill in the optional keys.
 
-
     The file holds the data that differs between formats (display names, table
-    of contents, display vocabulary), so the viewer classes carry no per-format data. 
+    of contents, display vocabulary), so the viewer classes carry no per-format data.
     A missing file or required key raises: a silent default would change the page without any trace.
     """
     path = profile.path() / "viewer.yaml"
