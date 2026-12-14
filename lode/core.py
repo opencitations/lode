@@ -12,6 +12,7 @@ from lode import profiles
 
 if TYPE_CHECKING:
     from lode.artefact import Artefact
+    from lode.helpers.links import Links
 
 
 # ==========================================================================
@@ -71,3 +72,25 @@ def build_site(artefact: "Artefact", out_dir: Union[str, Path], *, lang: str = "
     from lode.builder import build_html
 
     build_html(artefact.viewer, Path(out_dir), lang=lang, artefact_name=artefact_name)
+
+
+# ==========================================================================
+# 4. RENDER
+# ==========================================================================
+def render(artefact: "Artefact", *, resource: Optional[str] = None, lang: str = "en",
+           links: Optional["Links"] = None, embed: bool = False,
+           static_url: str = "static") -> str:
+    """Render an artefact, or one of its resources, as minified HTML and return it.
+
+    With `embed` the result is a fragment to place inside another page; the host loads
+    `style.css` and `lode.js` itself (see the embedding guide). `links` says where the
+    resources and exports live; without it the links point to the IRIs. `static_url` is
+    the address the page writes for its stylesheet and script. Blocking: it renders the
+    whole page.
+    """
+    # Local import for the same reason as in read(): rendering pulls in jinja2.
+    from lode.rendering import render_view
+
+    viewer = artefact.viewer
+    data = viewer.view(resource_uri=resource, language=lang, links=links)
+    return render_view(viewer, dict(data), embed=embed, static_url=static_url)

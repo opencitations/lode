@@ -14,7 +14,7 @@ Endpoints:
 # 1. IMPORTS
 # ==========================================================================
 from pathlib import Path
-from typing import Optional, Dict, Tuple
+from typing import Optional
 from urllib.parse import urlencode
 import hashlib
 import logging
@@ -35,7 +35,6 @@ from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 # Internal modules
 from lode import profiles
 from lode.helpers.formats import SERIALIZATION_FORMATS
-from lode.helpers.html_utils import minify as _minify
 import lode.helpers.spool as spool
 import lode.core as core
 from lode import security
@@ -99,17 +98,6 @@ def _jinja_templates(template_dirs) -> Jinja2Templates:
 
 # The base templates: they also hold index.html and error.html, which no format replaces.
 templates = _jinja_templates([_PKG_DIR / "templates"])
-
-# One environment per search path (that is, per format), built on first use: compiling the
-# templates on every request would be slow. Two threads may build the same one; harmless.
-_format_templates: Dict[Tuple[str, ...], Jinja2Templates] = {}
-
-def _templates_for(template_dirs) -> Jinja2Templates:
-    """Return the Jinja environment of a search path, built on first use and then reused."""
-    key = tuple(str(d) for d in template_dirs)
-    if key not in _format_templates:
-        _format_templates[key] = _jinja_templates(template_dirs)
-    return _format_templates[key]
 
 class _WebLinks(Links):
     """The addresses of the web service: every page is a request to /extract that keeps the view parameters."""
@@ -209,19 +197,17 @@ def _render_view(request, artefact, *, resource, lang, source_url, upload_id, re
     _WebLinks, which keeps the current source and options in the query string.
     `links_base` is validated here, the one place both /extract routes go through.
     With `embed` the output is a fragment (embed.html) instead of a whole document.
-    The body is minified after rendering, so Content-Length is recomputed:
-    keeping the old value would truncate the response.
+    Rendering and minifying are done by core.render.
     """
     _check_links_base(links_base)
     links = _WebLinks(_nav_qs(read_as, source_url, upload_id, lang, imported, closure, partial_import,
                               links_base, embed),
                       read_as, lang, links_base, embed)
-    data = artefact.viewer.view(resource_uri=resource, language=lang, links=links)
-    resp = _templates_for(artefact.viewer.template_dirs()).TemplateResponse(
-        request, "embed.html" if embed else "page.html", dict(data))
-    resp.body = _minify(resp.body.decode("utf-8")).encode("utf-8")
-    resp.headers["content-length"] = str(len(resp.body))
-    return resp
+    # absolute, as url_for gave it to the templates: behind a proxy a relative address
+    # would break the stylesheet (see ProxyHeadersMiddleware above)
+    static_url = str(request.url_for("static", path="")).rstrip("/")
+    return HTMLResponse(core.render(artefact, resource=resource, lang=lang, links=links,
+                                    embed=embed, static_url=static_url))
 
 
 # ==========================================================================

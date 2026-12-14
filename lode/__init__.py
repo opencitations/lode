@@ -11,13 +11,15 @@ Typical use as a library:
         print(concept.get_has_identifier())
 
     lode.build_site(vocabulary, "site")
+    fragment = lode.render(vocabulary, embed=True)   # HTML to place inside another page
 
 The classes of the formats (OwlOntology, SkosVocabulary and those of installed plugins) are
 found on first use, so importing `lode` does not import rdflib or the readers.
 """
-from lode.core import build_site, read
+from lode.core import build_site, read, render
+from lode.helpers.links import Links
 
-__all__ = ["read", "build_site", "OwlOntology", "SkosVocabulary"]
+__all__ = ["read", "build_site", "render", "Links", "OwlOntology", "SkosVocabulary"]
 
 
 def __getattr__(name: str):

@@ -7,41 +7,16 @@ import os
 import re
 import shutil
 from pathlib import Path
-from jinja2 import Environment, FileSystemLoader, select_autoescape
 from rdflib import URIRef
-from typing import List
 
 # internal modules
 from lode.helpers.formats import SERIALIZATION_FORMATS
-from lode.helpers.html_utils import minify as _minify
+from lode.rendering import render_view
 from lode.exceptions import ArtefactValidationError
 from typing import Optional
 from lode.helpers.links import Links
 
 _SER = [(f["fmt"], f["ext"]) for f in SERIALIZATION_FORMATS]
-
-def _get_template_env(template_dirs: List[Path], static_path: str = "static") -> Environment:
-    """Create the Jinja2 environment used to render the static pages.
-
-    `template_dirs` is the search path of the viewer (BaseViewer.template_dirs): a template of
-    the format replaces the base one with the same name. `static_path` is the relative path
-    from the page to the static folder, so it differs between the index and the resource
-    pages. The web app's url_for does not exist here, hence the minimal replacement below.
-    """
-    env = Environment(
-        loader=FileSystemLoader([str(d) for d in template_dirs]),
-        autoescape=select_autoescape(["html"]),
-    )
-
-    def url_for(name: str, path: str = "") -> str:
-        """Resolve static files relative to the page; every other route goes to the root."""
-        if name == "static":
-            return f"{static_path}/{path}"
-        return "/"
-
-    env.globals["url_for"] = url_for
-    return env
-
 
 def _prefix_map(graph):
     """Map each namespace IRI of the graph to its prefix ('default' for the empty one)."""
@@ -186,18 +161,12 @@ def build_html(viewer, out_dir: Path, lang: str = "en",
                 continue
             materialized.add(str(u))
 
-    env_index = _get_template_env(viewer.template_dirs(), static_path="static")
-    env_resource = _get_template_env(viewer.template_dirs(), static_path="../../static")
-
     for fmt, ext in _SER:
         _write_in(out_dir, f"{artefact_name}.{ext}", viewer.export_main(fmt))
 
-    template_index = env_index.get_template("page.html")
-    template_resource = env_resource.get_template("page.html")
-
     # --- index.html ---
     data = _page_data(viewer, lang, _StaticLinks(graph, materialized, artefact_name))
-    _write_in(out_dir, f"{artefact_name}.html", _minify(template_index.render(**data)))
+    _write_in(out_dir, f"{artefact_name}.html", render_view(viewer, data, static_url="static"))
 
     if not toc_config:
         return
@@ -234,7 +203,7 @@ def build_html(viewer, out_dir: Path, lang: str = "en",
 
             links = _StaticLinks(graph, materialized, artefact_name, focus=uri)
             data_r = _page_data(viewer, lang, links, uri)
-            page.write_text(_minify(template_resource.render(**data_r)), encoding="utf-8")
+            page.write_text(render_view(viewer, data_r, static_url="../../static"), encoding="utf-8")
 
 class _StaticLinks(Links):
     """The addresses inside a static site, seen from the page that is being written.
