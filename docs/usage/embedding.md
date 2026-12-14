@@ -167,7 +167,26 @@ in it, so the page that a link opens is again an HTML fragment for the same rout
 ```
 
 For a link with `format`, the response of LODE is the serialization file: the host returns it
-as it is.
+as it is. For instance, with FastAPI:
+
+```python
+import httpx
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse, Response
+
+LODE_URL = "http://localhost:8080"
+ALLOWED = {"resource", "lang", "format", "upload_id"}   # never forward the rest of the query
+app = FastAPI()
+
+@app.get("/docs/view")
+def view(request: Request):
+    params = {k: v for k, v in request.query_params.items() if k in ALLOWED}
+    params.update(read_as="owl", embed="true", links_base="/docs/view")
+    r = httpx.get(f"{LODE_URL}/extract", params=params, timeout=180)
+    if "format" in params:                               # an export: the file itself
+        return Response(r.content, r.status_code, media_type=r.headers["content-type"])
+    return HTMLResponse(PAGE.format(fragment=r.text), status_code=r.status_code)   # PAGE: as in Load LODE in the host page
+```
 
 **With the Python library** (`lode.render` with `embed=True` and `links_base`, see
 [Get LODE documentation for embedding](#embedding-get)), `links_base` is the route of the
