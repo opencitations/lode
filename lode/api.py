@@ -41,8 +41,7 @@ from lode import security
 from lode.exceptions import ArtefactValidationError, BuildCapacityError, LODEError
 from lode.helpers.site_zip import build_zip, slugify
 from lode.helpers.rdf import iri_local_name
-from urllib.parse import quote, urlencode
-from lode.helpers.links import Links
+from lode.helpers.links import QueryLinks
 
 # ==========================================================================
 # 2. APP SETUP
@@ -99,7 +98,7 @@ def _jinja_templates(template_dirs) -> Jinja2Templates:
 # The base templates: they also hold index.html and error.html, which no format replaces.
 templates = _jinja_templates([_PKG_DIR / "templates"])
 
-class _WebLinks(Links):
+class _WebLinks(QueryLinks):
     """The addresses of the web service: every page is a request to /extract that keeps the view parameters."""
 
     def __init__(self, nav_qs: str, read_as: Optional[str] = None, lang: Optional[str] = None,
@@ -110,13 +109,13 @@ class _WebLinks(Links):
         the page and proxies it to this service (Lumis) sets it to its own route: the user's
         browser never talks to LODE directly, so links must lead back to the host. `embed` is
         kept in the links to another ontology, so the reader stays in the embedded view.
+        QueryLinks validates `links_base`, hence both /extract routes are covered.
         """
-        self._qs = nav_qs
+        super().__init__(links_base or "/extract", nav_qs)
         self._read_as = read_as
         self._lang = lang
         self._links_base = links_base
         self._embed = embed
-        self._base = links_base or "/extract"
 
     def visualize(self, iri: str) -> Optional[str]:
         """Return the request that documents another ontology, read as the same format."""
@@ -131,39 +130,9 @@ class _WebLinks(Links):
         return f"{self._base}?" + urlencode(params)
 
 
-    def resource(self, iri: str) -> str:
-        """Return the request for the page of a resource."""
-        return f"{self._base}?{self._qs}&resource={quote(iri, safe='/')}"
-
-    def export(self, ext: str, iri: Optional[str] = None) -> str:
-        """Return the request that serializes the artefact, or a resource, in the format with extension `ext`."""
-        resource = f"&resource={quote(iri, safe='/')}" if iri else ""
-        return f"{self._base}?{self._qs}{resource}&format={ext}"
-
-    def home(self) -> str:
-        """Return the request for the page of the whole artefact."""
-        return f"{self._base}?{self._qs}"
-
-
 # ==========================================================================
 # 6. HTML HELPERS
 # ==========================================================================
-
-def _check_links_base(links_base: Optional[str]) -> None:
-    """Reject a links_base that could turn the page's links into script or open redirects.
-
-    The value is written into every href of the page, so only a site-relative path
-    ("/lode/preview") is accepted. Absolute URLs are refused on purpose: anyone could craft
-    a link to this service whose page sends the reader to another site (phishing under a
-    trusted domain). "javascript:", protocol-relative ("//host") and backslash forms
-    ("/\\host", read by browsers as "//host") are refused too.
-    """
-    if not links_base:
-        return
-    if (not links_base.startswith("/") or links_base.startswith("//")
-            or any(c.isspace() or c in "?#\\" for c in links_base)):
-        raise ArtefactValidationError("Invalid links_base", context={"links_base": links_base})
-
 
 def _nav_qs(read_as: str, url, upload_id, lang, imported, closure, partial_import,
             links_base=None, embed=False) -> str:
@@ -195,11 +164,10 @@ def _render_view(request, artefact, *, resource, lang, source_url, upload_id, re
 
     The page is rendered from the viewer contract alone: every address in it comes from
     _WebLinks, which keeps the current source and options in the query string.
-    `links_base` is validated here, the one place both /extract routes go through.
+    `links_base` is validated by _WebLinks, the one place both /extract routes go through.
     With `embed` the output is a fragment (embed.html) instead of a whole document.
     Rendering and minifying are done by core.render.
     """
-    _check_links_base(links_base)
     links = _WebLinks(_nav_qs(read_as, source_url, upload_id, lang, imported, closure, partial_import,
                               links_base, embed),
                       read_as, lang, links_base, embed)
@@ -419,7 +387,7 @@ def extract_get(
     imported: Optional[bool] = Query(None, description="Also load owl:imports (depth 1)"),
     closure: Optional[bool] = Query(None, description="Load the full owl:imports closure"),
     partial_import: Optional[bool] =  Query(None, description="Additionally load only explicitly mentioned entities from other ontologies"),
-    format: Optional[str] = Query(None, description="Force a serialization (ttl, rdf, jsonld…) instead of HTML"),
+    format: Optional[str] = Query(None, description="Force a serialization (ttl, xml, jsonld…) instead of HTML"),
     warnings: bool = Query(False, description="Collect and show reader warnings"),
     cache: bool = Query(True, description="Use the disk cache for fetched URLs"),
     links_base: Optional[str] = Query(None, description="Site-relative path (e.g. /lode/preview) the page's links point to instead of /extract, for a host that embeds the page and proxies it to this service"),

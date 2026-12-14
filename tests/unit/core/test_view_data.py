@@ -346,7 +346,8 @@ from rdflib import Graph
 
 import pytest
 
-from lode.api import _WebLinks, _check_links_base
+from lode.api import _WebLinks
+from lode.helpers.links import check_links_base
 from lode.viewer.contract import resolve_links
 from lode.exceptions import ArtefactValidationError
 from lode.builder import _StaticLinks
@@ -413,13 +414,13 @@ def test_web_links_keep_the_embedded_view_for_another_ontology():
 def test_links_base_rejects_unsafe_values(bad):
     """The value lands in every href: only a site-relative path passes, never a URL."""
     with pytest.raises(ArtefactValidationError):
-        _check_links_base(bad)
+        check_links_base(bad)
 
 
 @pytest.mark.parametrize("good", [None, "", "/lode/preview"])
 def test_links_base_accepts_safe_values(good):
     """A site-relative path, or nothing at all, is accepted."""
-    _check_links_base(good)
+    check_links_base(good)
 
 
 def test_a_punned_iri_links_to_the_card_of_its_own_type():

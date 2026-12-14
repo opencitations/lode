@@ -238,7 +238,7 @@
                     <tr>
                         <td><code>format</code></td><td>enum</td><td>No</td>
                         <td><code>/extract</code> only</td>
-                        <td>Returns the RDF serialization instead of the HTML page. One of <code>ttl</code> (Turtle), <code>rdf</code> (RDF/XML), <code>n3</code> (N3). When combined with <code>resource</code>, only the axioms of that resource are serialized. If omitted, the <code>Accept</code> header is honoured (<code>text/turtle</code>, <code>application/rdf+xml</code>, <code>text/n3</code>); otherwise HTML is returned.</td>
+                        <td>Returns the RDF serialization instead of the HTML page. One of <code>ttl</code> (Turtle), <code>xml</code> (RDF/XML), <code>jsonld</code> (JSON-LD), <code>nt</code> (N-Triples). When combined with <code>resource</code>, only the axioms of that resource are serialized. If omitted, the <code>Accept</code> header is honoured (<code>text/turtle</code>, <code>application/rdf+xml</code>, <code>application/ld+json</code>, <code>application/n-triples</code>); otherwise HTML is returned.</td>
                         <td><code>format=ttl</code></td>
                     </tr>
                     <tr>
@@ -297,8 +297,8 @@
             <h5>RDF content negotiation (<code>format</code>)</h5>
     <pre>
     https://lode.opencitations.net/extract?url=http://purl.org/spar/fabio&amp;read_as=owl&amp;format=ttl
-    https://lode.opencitations.net/extract?url=http://purl.org/spar/fabio&amp;read_as=owl&amp;format=rdf
-    https://lode.opencitations.net/extract?url=http://purl.org/spar/fabio&amp;read_as=owl&amp;format=n3&amp;resource=http://purl.org/spar/fabio/Abstract
+    https://lode.opencitations.net/extract?url=http://purl.org/spar/fabio&amp;read_as=owl&amp;format=xml
+    https://lode.opencitations.net/extract?url=http://purl.org/spar/fabio&amp;read_as=owl&amp;format=nt&amp;resource=http://purl.org/spar/fabio/Abstract
     </pre>
 
             <h5>Static documentation (ZIP)</h5>
