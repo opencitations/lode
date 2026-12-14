@@ -55,6 +55,8 @@ lode.build_site(ontology, "site")
 
 It writes the same static site as `lode build`: `index.html`, the serializations and one page per resource. Existing files with the same names are overwritten.
 
+For a single page as a string, use `lode.render(ontology)`; with `embed=True` it returns an HTML fragment to place inside another site, and `links_base` is the route its links point to: see [Embedding LODE](embedding.md).
+
 For one serialization, use the viewer:
 
 ```python
@@ -65,11 +67,11 @@ ttl = viewer.export_main("turtle")                                    # the load
 one = viewer.export_resource("http://purl.org/spar/cito/cites", "turtle")   # one resource
 ```
 
-The formats are `turtle`, `xml`, `json-ld` and `nt`.
+The formats are `turtle`, `xml`, `json-ld` and `nt`. Their extensions (`ttl`, `xml`, `jsonld`, `nt`), the ones in the links of the exports, are accepted too.
 
 ## What is stable
 
-`lode.read`, `lode.build_site`, the `Artefact` classes and their members, the getters of `lode.models`, `get_viewer`, `export_main` and `export_resource`. Names that start with an underscore and the dictionary returned by `viewer.view` are not covered.
+`lode.read`, `lode.build_site`, `lode.render`, `lode.Links`, the `Artefact` classes and their members, the getters of `lode.models`, `get_viewer`, `export_main` and `export_resource`. Names that start with an underscore and the dictionary returned by `viewer.view` are not covered.
 
 ## Going further
 

@@ -62,6 +62,8 @@ derived from their IRI, and their "Back to full documentation" button points to
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `LODE_SPOOL_DIR` | `$TMPDIR/lode-spool` | Cache for fetched URLs and uploads |
+| `LODE_SPOOL_TTL` | `14400` (4 hours) | Seconds an upload or a fetched URL is kept; after that an `upload_id` answers "Upload expired" |
+| `LODE_SPOOL_MAX_BYTES` | `1073741824` (1 GB) | Size of the spool; beyond it the oldest entries are removed first |
 | `LODE_BUILD_DIR` | `$TMPDIR/lode-builds` | Workspace for ZIP build jobs |
 | `LODE_LOG_LEVEL` | `WARNING` | Log verbosity (`DEBUG`, `INFO`, `WARNING`, ...) |
 | `LODE_DEBUG` | `false` | Show full tracebacks in error pages |

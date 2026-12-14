@@ -30,11 +30,11 @@ Render an artefact as HTML or RDF.
 | `lang` | string | no | Language tag, e.g. `en` |
 | `imported` | bool | no | Load `owl:imports` depth 1 |
 | `closure` | bool | no | Load full `owl:imports` closure |
-| `format` | string | no | Force serialization: `ttl`, `rdf`, `jsonld`, `nt` |
+| `format` | string | no | Force serialization: `ttl`, `xml`, `jsonld`, `nt` |
 | `warnings` | bool | no | Include reader warnings |
 | `cache` | bool | no | Use URL cache (default `true`) |
-| `links_base` | string | no | Site-relative path (e.g. `/docs/view`) that every link of the page points to, instead of `/extract`. See [Embedding in another site](../usage/embedding.md) |
-| `embed` | bool | no | Return an HTML fragment to place inside another page instead of a whole document (default `false`). See [Embedding in another site](../usage/embedding.md) |
+| `links_base` | string | no | Site-relative path (e.g. `/docs/view`) that every link of the page points to, instead of `/extract`. See [Embedding LODE](../usage/embedding.md) |
+| `embed` | bool | no | Return an HTML fragment to place inside another page instead of a whole document (default `false`). See [Embedding LODE](../usage/embedding.md) |
 
 Returns HTML by default. Returns RDF when `format` is set or the `Accept` header requests a serialization MIME type.
 
@@ -42,7 +42,7 @@ Returns HTML by default. Returns RDF when `format` is set or the `Accept` header
 
 Same as `GET /extract` but accepts a file upload (`multipart/form-data`).
 
-The response carries the token of the stored upload in the `X-LODE-Upload-Id` header. Pass it as `upload_id` to `GET /extract` and `GET /build` to reuse the upload without sending the file again. Uploads are kept on disk for `LODE_SPOOL_TTL` seconds (default 4 hours).
+The response carries the token of the stored upload in the `X-LODE-Upload-Id` header. Pass it as `upload_id` to `GET /extract` and `GET /build` to reuse the upload without sending the file again. The uploaded file is kept on disk for `LODE_SPOOL_TTL` seconds (4 hours by default, see [environment variables](../usage/docker.md#environment-variables)): after that, the token of the upload answers "Upload expired".
 
 ## GET /build
 
