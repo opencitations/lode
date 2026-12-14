@@ -27,6 +27,17 @@ from lode.viewer.helpers import (
 
 _TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 
+
+def _format_name(fmt: str) -> str:
+    """Resolve an export extension ("ttl", "jsonld") to the name of its format.
+
+    The export links carry the extension, while rdflib wants the name ("turtle",
+    "json-ld"): resolving here lets a host pass the value of a link straight to
+    the export methods. Any other value, including a name, passes through unchanged.
+    """
+    return next((f["fmt"] for f in SERIALIZATION_FORMATS if f["ext"] == fmt), fmt)
+
+
 class BaseViewer:
     """Base viewer to display the entities extracted by the Reader.
 
@@ -707,8 +718,11 @@ class BaseViewer:
         return g
 
     def export_resource(self, resource_uri: str, fmt: str = "turtle") -> str:
-        """Serialize the subgraph of a single resource in one format."""
-        return safe_serialize(self._resource_graph(resource_uri), fmt)
+        """Serialize the subgraph of a single resource in one format.
+
+        `fmt` is a format name ("turtle") or the extension of an export link ("ttl").
+        """
+        return safe_serialize(self._resource_graph(resource_uri), _format_name(fmt))
 
     def export_resource_all(self, resource_uri: str, formats: List[str]) -> Dict[str, str]:
         """Serialize the subgraph of a single resource in several formats.
@@ -725,6 +739,7 @@ class BaseViewer:
 
         Imported modules are left out: they belong to the provenance, not to the
         export. A format that fails yields an error comment instead of raising, so
-        one bad format cannot break the whole export or build.
+        one bad format cannot break the whole export or build. `fmt` is a format name
+        ("turtle") or the extension of an export link ("ttl").
         """
-        return safe_serialize(self.artefact.main_graph(), fmt)
+        return safe_serialize(self.artefact.main_graph(), _format_name(fmt))
